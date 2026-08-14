@@ -1,4 +1,35 @@
-# Custom ML Models
+# Machine‑learning models
+
+## Default ML predictions
+
+All inference runs on **CPU** via **ONNX Runtime**; the code is GPU‑ready
+(switching the dependency to `onnxruntime_gpu` enables CUDA automatically). The
+models share a common preprocessing: 2‑D Cartesian positions are converted to a
+**relative‑polar** representation (displacement magnitude `dr` and turn angle
+`dθ`), exactly matching the Python reference.
+
+| Model | Used in | Output |
+|---|---|---|
+| **V2 single‑trajectory** | Anomalous exponent (ML), Diffusion Model | one *α* per trajectory **and** the diffusion‑model class (one network) |
+| **STEP** (`step_alpha`, `step_logd`) | Trajectory Segmentation | per‑frame *α* and per‑frame log₁₀(*D*) |
+
+The STEP per‑frame inference is **batched by sequence length** for speed (no
+padding — trajectories of equal length are grouped into one inference call).
+
+**ONNX conversion scripts** (`ML_analysis/pythons_for_plugin/`):
+
+- `convert_single_traj_v2_to_onnx.py` → `single_traj_v2.onnx`
+- `convert_step_to_onnx.py` → `step_alpha.onnx`, `step_logd.onnx`
+
+After conversion, copy the `.onnx` files into `src/main/resources/models/` and
+rebuild so they are bundled into the plugin JAR.
+
+> **Diffusion‑model class order.** The classifier's five outputs map to
+> `ATTM, CTRW, FBM, LW, SBM` in that order; this must match the model's training
+> labels.
+
+
+## Custom ML Models
 
 AnDi Fiji ships with a default deep‑learning model, but you can plug in **your
 own** model for either prediction task:
