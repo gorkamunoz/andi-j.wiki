@@ -1,8 +1,8 @@
-# Trajectory Analysis
-
 A tabbed window. Every tab has a left/right **Experiments** panel where each
 experiment can be toggled on/off and, where
 relevant, restricted to the **2D**, **X**, or **Y** component.
+
+> **Saving data:** In each tab, you will be able to save the relevant quantity as a `csv` file for further analysis.
 
 ## tMSD Visualization
 
@@ -31,8 +31,6 @@ You can configure time lags at will, depending on the conditions of your experim
 
 You can independently analysis eiher th **2D / X / Y** components, allowing for instance to discover anisotropic diffusion in your experiment. Frame interval and units can be chosen based on your setup.
 
-> You can save the last computed diffusion coefficients as `csv` file for further analysis and plotting.
-
 <!-- IMAGE: diff_coeff_tab.png -->
 ![Diffusion coefficient histogram](images/diff_coeff_tab.png)
 
@@ -42,20 +40,14 @@ Estimates the anomalous exponent *α* with **two interchangeable methods**,
 selected from the **Method** drop‑down:
 
 
-
 <details markdown="1">
 <summary><b>TMSD</b> — log–log fit of the tMSD curve (click to expand)</summary>
 
-The anomalous exponent is obtained from a **log–log fit** of the time-averaged
-MSD (tMSD) versus the time lag Δ: α is the slope of `log(tMSD)` vs `log(Δ)`. The
-**Time lags** field controls which lags enter that fit. It accepts three formats:
+The anomalous exponent is obtained from a **log–log fit** of the time-averaged MSD (tMSD) versus the time lag Δ: α is the slope of `log(tMSD)` vs `log(Δ)`. The **Time lags** field controls which lags enter that fit. It accepts three formats:
 
-1. **`[min, max]` — a fixed integer range.** When the second value is an integer
-   ≥ 1 and larger than the first, the fit uses every lag from `min` to `max`, the
-   **same for all trajectories**. Example: `[1, 20]` uses lags 1, 2, …, 20.
+1. **`[min, max]` — a fixed integer range.** When the second value is an integer ≥ 1 and larger than the first, the fit uses every lag from `min` to `max`, the  **same for all trajectories**. Example: `[1, 20]` uses lags 1, 2, …, 20.
 
-2. **`[min, fraction]` — a per-trajectory (adaptive) range.** When the second
-   value is between 0 and 1, it is read as a *fraction of each trajectory's
+2. **`[min, fraction]` — a per-trajectory (adaptive) range.** When the second value is between 0 and 1, it is read as a *fraction of each trajectory's
    length*: the fit uses lags from `min` up to `floor(fraction × length)` (with a
    small lower bound of 4), computed **independently for every trajectory**, so
    short trajectories automatically get a shorter maximum lag. Example (and
@@ -95,38 +87,32 @@ Uses a neural network approach to predict the exponent, typically a much more ac
 2) Load: allows you to load a custom α predictor. See [[Custom-ML-models.md]] for details on this. 
 </details>
 
+Once the exponent is calculated, an histogram of the exponent per trajectory is shown. Moreover, the table shows the exponent computed from an ensemble MSD prediction, the most robust method **IF** the dataset is homogeneous. If using ML for predicting α, a new column appears with the average over those predicitions.
+
 
 <!-- IMAGE: anomalous_exponent_tab.png -->
 ![Anomalous exponent histogram (ML)](images/anomalous_exponent_tab.png)
 
 ## D vs α
 
-A scatter of **one point per trajectory** in the *D*–*α* plane (α from the
-Anomalous‑exponent tab, *D* from the Diffusion‑coefficient tab; change the
-parameters in those tabs).
+A scatter of **one point per trajectory** in the *D*–*α* plane. Both quantities are computed from the *last* computation in their respective tab, change parameters / methods there to update this tab too.
 
-- **Marginal KDEs** along the top (α) and right (*D*) edges, one curve per
-  experiment, tracking zoom/pan.
-- **Log D axis** toggle, rubber‑band **Zoom**, **Pan**, **Reset view**.
-- **Population tagging.** In **Select** mode, *circle* (lasso) a cluster of
-  points, type a name in **Population tag:** and click **Tag population**. The
-  enclosed trajectories are recoloured to a shade of their parent colour and
-  added as a new dataset to the **Turning Angles** and **Diffusion Model** tabs.
-  A management table below the plot lists each population (tag, source datasets,
-  colour — click the colour to change it).
+Features:
+
+- **Marginal KDEs:** the plots along the top and right edges, show a kernel density estimation curve of the population for α and D, respectively.
+- **Population tagging:** In **Select** mode, *circle* (lasso) a cluster of points (see blue area in the figure below), type a name in **Population tag:** and click **Tag population**. The enclosed trajectories are recoloured to a shade of their parent colour and added as a new dataset to the **Turning Angles** and **Diffusion Model** tabs. A management table below the plot lists each population (tag, source datasets, colour — click the colour to change it).
+- **Plot manipulation:** Log D axis toggle, rubber‑band **Zoom**, **Pan**, **Reset view**.
 
 <!-- IMAGE: d_vs_alpha_tab.png -->
-![D vs α scatter with marginal KDEs and a tagged population](images/d_vs_alpha_tab.png)
+![D vs α scatter with marginal KDEs and a tagged population](images/D_vs_alpha_tab.png)
 
 ## Diffusion Model
 
 Classifies each trajectory into one of the five canonical anomalous‑diffusion
-models — **ATTM, CTRW, FBM, LW, SBM** — using the V2 ML model, and shows a
-**grouped bar chart** of the percentage of trajectories per experiment assigned
+models — **ATTM, CTRW, FBM, LW, SBM** — using a ML model (choose between default model and custom, details [here](ML-Models)), and shows a **grouped bar chart** of the percentage of trajectories per experiment assigned
 to each model.
 
-- **Compute models (ML)** runs the classifier (progress bar over trajectories).
-- **Save models…** exports the per‑trajectory predictions.
+> If a population was seleted in the D vs α plot, it will appear as its own experiment in this tab.
 
 <!-- IMAGE: diffusion_model_tab.png -->
 ![Diffusion‑model classification bar chart](images/diffusion_model_tab.png)
@@ -134,21 +120,22 @@ to each model.
 ## Turning Angles
 
 A **polar rose histogram** of turning angles between successive displacement
-vectors (mirroring `andi_datasets` `dataset_angles`), pooled per experiment and
-normalised to a fraction so experiments with different track counts are
-comparable. Configurable bin count; **Save angles…** exports every angle.
+vectors, pooled per experiment and normalised to a fraction so experiments with different track counts are
+comparable. 
+
+> If a population was seleted in the D vs α plot, it will appear as its own experiment in this tab (example: population_normal_fast is a population containing few trajectories from exp_FBM_normal).
 
 <!-- IMAGE: turning_angles_tab.png -->
 ![Turning‑angle polar rose](images/turning_angles_tab.png)
 
 ## PSD
 
-Ensemble‑averaged **power spectral density** of the trajectories, adapting
-`andi_datasets.analysis.psd` (which wraps `scipy.signal.periodogram` with its
+Ensemble‑averaged **power spectral density** of the trajectories, based on
+[`andi_datasets.analysis.psd`](https://andichallenge.github.io/andi_datasets/lib_nbs/analysis.html#psd) (which wraps `scipy.signal.periodogram` with its
 defaults: unit sampling, boxcar window, constant detrend, one‑sided, density
-scaling). For 2‑D the per‑dimension periodograms are summed.
+scaling). 
 
-- Each single‑trajectory periodogram is averaged over all trajectories of an
+- Each shown periodogram is averaged over all trajectories of an
   experiment on a shared log‑frequency grid (from `1/max‑length` up to the
   Nyquist frequency 0.5). Only the **global average** is shown — no per‑track
   curves — with independent **2D / X / Y** selectors per experiment.
@@ -157,8 +144,15 @@ scaling). For 2‑D the per‑dimension periodograms are summed.
 - A **Draw line** tool (as in the tMSD tab) reports the slope of a reference
   line — useful since the PSD of an anomalous process scales as a power law in
   frequency (the spectral slope is related to the anomalous exponent).
-- The frequency axis is in cycles per frame (sampling = 1), matching the
-  `andi_datasets` default.
+  
+**Resources:** to learn about the PSD for anomalous diffusion analysis, we recommend reading the following publications:
+
+- Krapf, Diego, et al. (2018) Power spectral density of a single Brownian trajectory: what one can and cannot learn from it. [New Journal of Physics 20.2: 023029.](https://iopscience.iop.org/article/10.1088/1367-2630/aaa67c)
+
+- Krapf, D., Lukat, N., Marinari, E., Metzler, R., Oshanin, G., Selhuber-Unkel, C., ... & Xu, X. (2019). Spectral content of a single non-Brownian trajectory. [Physical Review X, 9(1), 011019.](https://journals.aps.org/prx/abstract/10.1103/PhysRevX.9.011019)
+
+- Sposini, V., Krapf, D., Marinari, E., Sunyer, R., Ritort, F., Taheri, F., ... & Oshanin, G. (2022). Towards a robust criterion of anomalous diffusion. [Communications Physics, 5(1), 305.](https://www.nature.com/articles/s42005-022-01079-8)
+
 
 <!-- IMAGE: psd_tab.png -->
 ![PSD tab with a drawn slope line](images/psd_tab.png)
