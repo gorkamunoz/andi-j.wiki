@@ -28,10 +28,7 @@
 - [Methods and definitions](#methods-and-definitions)
 - [Machine‑learning models](#ML-Models)
 - [Saved output files](#saved-output-files)
-- [Building from source](#building-from-source)
-- [Screenshots to capture](#screenshots-to-capture)
-- [Publishing this documentation](#publishing-this-documentation)
-- [References](#references)
+
 
 ---
 
@@ -111,126 +108,23 @@ The Data Manager can be accesses at any time during analysis, allowing to remove
 
 ---
 
-## Methods and definitions
+## Citing AnDi-J
 
-**Time‑averaged MSD (taMSD).** For one trajectory and lag Δ, the average squared
-displacement over all time origins within that trajectory.
+If you found this package useful and used it in your projects, you can
+use the following to directly cite the package:
 
-**Ensemble MSD (eMSD).** For lag Δ, the mean squared displacement from each
-trajectory's first observed position, averaged across trajectories
-(gap‑aware). The taMSD–eMSD comparison is an ergodicity diagnostic.
-
-**Diffusion coefficient *D*.** Slope of a linear fit of taMSD vs lag time,
-divided by `2·n_dim·Δt` (`n_dim` = 2 for 2D, 1 for X or Y).
-
-**Anomalous exponent *α*.** Slope of a log–log fit of taMSD vs lag (TMSD method)
-or the ML prediction (ML method). The averages table reports the α obtained by
-fitting the **eMSD** curve, which is more robust for non‑ergodic processes.
-
-**Turning angles.** Signed angle `atan2(cross, dot)` between successive
-displacement vectors, mapped to [0, 2π); stationary steps are skipped.
-
-**Change‑point detection.** A port of `ruptures.KernelCPD` with a *linear*
-kernel: the linear‑kernel cost equals the within‑segment sum of squared
-deviations from the mean, so detection reduces to multivariate change‑in‑mean.
-We solve it exactly by dynamic programming minimising
-
-```
-Σ_segments cost(segment) + penalty · (number of change points)
+``` python
+Muñoz-Gil, G., XXXX
 ```
 
-on the stacked (rescaled log₁₀D, α) signal, with **minimum segment length** and
-**jump** (candidate‑grid) constraints. Each segment stores its length, mean α
-and mean log₁₀(D).
+## More resources
 
+This package relies on previous work done in the context of the AnDi Challenge and related works. To learn more about them, you can use the following references:
 
+- [`andi-dataset`](https://github.com/AnDiChallenge/andi_datasets): Python library used as backbone for may of the methods underlying AnDi-J.
 
----
+- [Objective comparison of methods to decode anomalous diffusion, G. Muñoz-Gil et al. (2021)](https://www.nature.com/articles/s41467-021-26320-w): paper gathering the results of the 1st AnDi Challenge. Related to the analysis performed in the tab [Trajectory Analysis](Trajectory-Analysis).
 
-## Saved output files
+- [Quantitative evaluation of methods to analyze motion changes in single-particle experiments, G. Muñoz-Gil et al. (2025)](https://www.nature.com/articles/s41467-025-61949-x): paper gathering the results of the 2nd Andi Challenge. Related to the analysis performed in the tab [Trajectory Segmentation](Trajectory-Segmentation).
 
-All exports are CSV, with an extra leading `experiment` column when more than one
-experiment is present.
-
-| Where | Columns |
-|---|---|
-| Anomalous exponent → Save α | `traj_idx, alpha_2d, alpha_x, alpha_y` |
-| Diffusion Model → Save models | `traj_idx, model` |
-| Turning Angles → Save angles | `traj_idx, turning_angle_rad` (one row per angle) |
-| Segmentation → Save segments | `track_id, segment, start_frame, length, alpha, D` |
-| Segmentation D vs α → Save data | `track_id, frame, alpha, D` (per frame) |
-
----
-
-## Building from source
-
-```bash
-# from the project root
-mvn clean package
-# → target/andi-fiji-0.0.2.jar
-```
-
-Deploy `andi-fiji-0.0.2.jar` **and** `onnxruntime-1.17.0.jar`
-(`~/.m2/repository/com/microsoft/onnxruntime/onnxruntime/1.17.0/`) to
-`Fiji.app/jars/`.
-
-The project uses the standard `pom-scijava` parent (v36) and targets Java 8.
-
----
-
-## Screenshots to capture
-
-Images are referenced above as `images/<name>.png`. Capture each from the running
-plugin and add it to the wiki (see [Publishing](#publishing-this-documentation)).
-Suggested shots:
-
-| File | What to show |
-|---|---|
-| `overview_menu.png` | The `Plugins ▸ AnDi` menu expanded. |
-| `data_manager.png` | Data Manager with a few files loaded, tags/colours set. |
-| `tmsd_tab.png` | tMSD tab with Avg (solid) + eMSD (dashed) for a non‑ergodic dataset, a drawn slope line. |
-| `diffusion_coeff_tab.png` | *D* histogram for 2D, two experiments overlaid. |
-| `anomalous_exponent_tab.png` | α histogram with **Method = ML**; show the Bins control near the plot. |
-| `d_vs_alpha_tab.png` | *D*–α scatter with marginal KDEs **and** one tagged population (management table visible). |
-| `diffusion_model_tab.png` | Diffusion‑model bar chart after **Compute models**, two experiments. |
-| `turning_angles_tab.png` | Polar rose for one or two experiments. |
-| `psd_tab.png` | PSD tab in log–log with a drawn slope line over the averaged curve. |
-| `seg_visualization_tab.png` | 4×4 grid with α/D lines + segmentation step‑lines and change‑point markers. |
-| `seg_parameters_dialog.png` | The Segmentation Parameters dialog. |
-| `seg_dvsa_tab.png` | Per‑frame *D*–α density heatmap with colour bar + marginals. |
-| `seg_stats_tab.png` | Segment‑length histogram + the two length‑vs‑(α,D) heatmaps. |
-
-Optional: a **workflow figure** (TrackMate CSV → Data Manager → results) for the
-Home page banner.
-
----
-
-## Publishing this documentation
-
-GitHub wikis are a separate Git repository. To publish this page as the wiki
-**Home**:
-
-1. On GitHub, open the repo's **Wiki** tab and create the first page (this
-   creates the `*.wiki.git` repository).
-2. Clone it and add this content as `Home.md`:
-   ```bash
-   git clone https://github.com/<user>/<repo>.wiki.git
-   cp PAPER_NOTES.md <repo>.wiki/Home.md
-   mkdir -p <repo>.wiki/images   # add the screenshots here
-   cd <repo>.wiki && git add . && git commit -m "Add documentation" && git push
-   ```
-3. The in‑page links use heading anchors, so they work as a single page. If you
-   prefer multiple pages, split the top‑level sections into separate `.md` files
-   and add a `_Sidebar.md`.
-
-> Image links use the relative path `images/<name>.png`; commit the screenshots
-> to an `images/` folder in the wiki repository so they render.
-
----
-
-## References
-
-- AnDi Challenge & `andi_datasets`: <https://github.com/AnDiChallenge/andi_datasets>
-- TrackMate: <https://imagej.net/plugins/trackmate/>
-- `ruptures` (change‑point detection): <https://centre-borelli.github.io/ruptures-docs/>
-- ONNX Runtime: <https://onnxruntime.ai/>
+- [Inferring pointwise diffusion properties of single trajectories with deep learning, B. Requena et al. (2023)](https://www.cell.com/biophysj/fulltext/S0006-3495(23)00651-3): paper proposing step-wise prediction of anomalous diffusion trajectories. The defaults ML models used in both tabs are based on the architecture develop for this paper and the [KISTEP](https://github.com/GabrielFernandezFernandez/kistep) extension by G. Fernández-Fernández.
