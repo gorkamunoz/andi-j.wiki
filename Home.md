@@ -7,7 +7,7 @@
 - [Overview](#overview)
 - [Installation](#installation)
 - [Input data](Input-data)
-  - [The Data Manager](Input-data#data-manager)
+  - [Data Manager](Input-data#data-manager)
 - [Trajectory Analysis](Trajectory-Analysis)
   - [tMSD Visualization](Trajectory-Analysis#tmsd-visualization)
   - [Diffusion coefficient](Trajectory-Analysis#diffusion-coefficient)
