@@ -15,7 +15,7 @@ where relevant (e.g. MSD and eMSD lookups are gap-aware).
 
 ---
 
-## The Data Manager
+## Data Manager
 
 The Data Manager is the same for both Trajectory Analysis and Trajectory Segmentation, although each opens in its own window.
 

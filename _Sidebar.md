@@ -8,7 +8,8 @@ Anomalous-diffusion analysis of SPT data in Fiji.
 - [Installation](Home#installation)
 
 **[Input data](Input-data)**
-    - [Data Manager](Home#the-data-manager)
+
+- [Data Manager](Home#data-manager)
 
 **[Trajectory Analysis](Trajectory-Analysis)**
 
