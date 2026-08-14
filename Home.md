@@ -64,14 +64,14 @@ row per spot. The required columns are:
 | Column | Meaning |
 |---|---|
 | `TRACK_ID` | trajectory identifier |
-| `POSITION_X`, `POSITION_Y` | spot coordinates (µm) |
+| `POSITION_X`, `POSITION_Y` | spot coordinates |
 | `FRAME` | frame index |
 | `POSITION_T` | time (used to estimate the frame interval) |
 
 Spots are grouped by `TRACK_ID` and sorted by frame; gaps in `FRAME` are handled
 where relevant (e.g. MSD and eMSD lookups are gap-aware).
 
-> **Generating test data.** `pythons_helpers/andi_to_trackmate.py` uses Python and the [`andi_datasets`](https://github.com/AnDiChallenge/andi_datasets) library to produce example test `csv` files with trajectories in 1D or 2D, for any of the five diffusion models and a chosen anomalous exponent.
+> **Generating test data.** [Here](https://github.com/gorkamunoz/andi_fiji/tree/main/pythons_helpers) we provide scripts that use Python and the [`andi_datasets`](https://github.com/AnDiChallenge/andi_datasets) library to produce example test `csv` files.
 
 ---
 
@@ -92,7 +92,7 @@ The Data Manager is the same for both Trajectory Analysis and Trajectory Segment
 
 The Data Manager can be accessed at any time during analysis, allowing you to add or remove experiments at will.
 
-> **Example:** below we have loaded test experiments (see above). The first three experiments were loaded as separate ones. Then, the same three experiments were loaded as a merged experiment, with a cut length of 10. The latter will appear as a single experiment in the analysis.
+> **Example:** below we have loaded test experiments. The first three experiments were loaded as separate ones. Then, the same three experiments were loaded as a merged experiment, with a cut length of 10. The latter will appear as a single experiment in the analysis.
 
 ![Data Manager window](images/data_manager.png)
 
