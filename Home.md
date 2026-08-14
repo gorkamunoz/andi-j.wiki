@@ -1,5 +1,3 @@
-# AnDi Fiji
-
 **AnDi Fiji** is a [Fiji](https://fiji.sc/)/ImageJ plugin for **anomalous‑diffusion analysis of single‑particle tracking (SPT) data**. Given input trajectories, it provides state-of-the-art machinery to analyze them, combining statistical  and machine learning (ML) analysis. The plugin works at two scales: from single trajectory analysis, returning properties for each of the input trajectories to "*per-frame*" predictions, allowing for a fine grained analysis and the segmentation of trajectories with expected diffusion changes.
 
 > This page is the project documentation, written to be published as the GitHub
@@ -23,12 +21,12 @@
   - [Diffusion Model](Trajectory-Analysis#diffusion-model)
   - [Turning Angles](Trajectory-Analysis#turning-angles)
   - [PSD](Trajectory-Analysis#psd)
-- [Trajectory Segmentation](Trajectory_Segmentation#trajectory-segmentation)
-  - [Visualization](Trajectory_Segmentation#visualization)
-  - [D vs α (density)](Trajectory_Segmentation#d-vs-α-density)
-  - [Segment Stats](Trajectory_Segmentation#segment-stats)
+- [Trajectory Segmentation](Trajectory-Segmentation#trajectory-segmentation)
+  - [Visualization](Trajectory-Segmentation#visualization)
+  - [D vs α (density)](Trajectory-Segmentation#d-vs-α-density)
+  - [Segment Stats](Trajectory-Segmentation#segment-stats)
 - [Methods and definitions](#methods-and-definitions)
-- [Machine‑learning models](#ML_Models)
+- [Machine‑learning models](#ML-Models)
 - [Saved output files](#saved-output-files)
 - [Building from source](#building-from-source)
 - [Screenshots to capture](#screenshots-to-capture)
@@ -43,8 +41,8 @@ AnDi Fiji is organised around two menu commands under **`Plugins ▸ AnDi`**:
 
 | Command | Purpose |
 |---|---|
-| **Trajectory Analysis** | Per‑trajectory observables: mean square displacement (MSD) analysis, diffusion coefficient *D*, anomalous exponent *α*, the *D*–*α* plane, diffusion‑model classification, and turning angles. |
-| **Trajectory Segmentation** | Per‑frame predictions of *α* and *D* along each trajectory (STEP models) and change‑point detection that splits a trajectory into homogeneous segments. |
+| [**Trajectory Analysis**](Trajectory-Analysis) | Per‑trajectory observables: mean square displacement (MSD) analysis, diffusion coefficient *D*, anomalous exponent *α*, the *D*–*α* plane, diffusion‑model classification, and turning angles. |
+| [**Trajectory Segmentation**](Trajectory-Segmentation) | Per‑frame predictions of *α* and *D* along each trajectory (STEP models) and change‑point detection that splits a trajectory into homogeneous segments. |
 
 Both commands share the same **Data Manager** for loading and grouping data, and
 both can analyse several experiments (conditions) at once, each with its own
@@ -92,8 +90,8 @@ where relevant (e.g. MSD and eMSD lookups are gap‑aware).
 
 The Data Manager is the same for both Trajectory Analysis and Segmentation analysis, although each will open in different windows.
 
-- **Load as Separate / Merge** — if the files selected are all merged into a single experiment for analysis or loaded as different ones. Only applies if more than one file is selected.
-- **Choose Files…** — choose the CSV files (multi‑select allow).
+- **Load as Separate / Merge** — if the chosen files are all merged into a single experiment for analysis or loaded as different ones. Only applies if more than one file is selected.
+- **Choose Files…** — choose the CSV files (multi‑select allowed).
 - **Tag** — Name by which the experiment will tagged in the analysis. Blank set tag to file name.
 - **Cut length** — per‑file trajectory‑length filter: trajectories shorter than
   *N* are dropped, longer ones are truncated to the first *N* points.
