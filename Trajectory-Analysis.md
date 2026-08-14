@@ -1,4 +1,4 @@
-A tabbed window. Every tab has a side **Experiments** panel where each
+This tool allows to perform single-trajectory analysis of the input experiments. Every tab has a side **Experiments** panel where each
 experiment can be toggled on/off and, where
 relevant, restricted to the **2D**, **X**, or **Y** component.
 
