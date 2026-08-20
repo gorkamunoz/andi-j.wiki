@@ -1,49 +1,64 @@
-# Trajectory Segmentation
+This tool runs a per-frame segmentation model that predicts, **for every frame** of every trajectory, the local anomalous exponent *α*, the diffusion coefficient *D* (shown as log₁₀(*D*), due to its wide range of values) and the **diffusive state** — immobile, confined, free diffusion, or directed. It then detects **change points** to split each trajectory into homogeneous segments, each with its own mean α, mean *D*, and majority diffusive state. The window has four tabs; the **D vs α**, **Segment Stats** and **Diffusive state**.
 
-This tool first runs the **STEP** models to predict, **for every frame** of every trajectory, the local anomalous exponent *α* and diffusion coefficient *D*. Due to the wide range of values *D* can take, we show here log₁₀(*D*). It then applies **change‑point detection** to split each trajectory into homogeneous segments. The window has three tabs.
-
-> ℹ️ **Note:** an improved STEP model is in preparation and will replace the current per‑frame predictor; the workflow and outputs described here are unaffected.
+> **Saving data:** per-frame predictions and per-segment statistics can be exported as `csv` files from the **Visualization** (see below).
 
 ## Visualization
 
-A **4 × 4 grid** of prediction plots. Each plot shows the per‑frame predictions as two time series, **α** (red, right axis, range [0, 2]) and **log₁₀(D)** (blue, left axis, auto‑scaled). The plots show, for each variable:
-- **Light color:** Per-frame raw prediction.
-- **Horizontal lines:** predicted change‑point.
-- **Dark color:** resulting segment, with value being the average of each variable in that segment.
+A **4 × 4 grid** of prediction plots, one per trajectory. Each plot shows three pieces of information for every frame:
+1) Two lines shocasing **α** (red, right axis, range [0, 2]) and **log₁₀(D)** (blue, left axis, auto-scaled). 
+2) A colored strip showing the predict diffusive state with colorcode: <span style="display:inline-block;width:12px;height:12px;background:#787878;"></span> Immobile, 
+ <span style="display:inline-block;width:12px;height:12px;background:#E69F00;"></span> Confined,
+ <span style="display:inline-block;width:12px;height:12px;background:#009E73;"></span> Free diffusion and
+ <span style="display:inline-block;width:12px;height:12px;background:#CC79A7;"></span> Directed.
 
-You have access to the following tools:
+For α and D, two layers are overlaid:
+- The **raw per-frame prediction**, whose opacity is controlled by the **Raw α/D** slider.
+- The **segment step-line**, i.e. the mean of that variable over each detected segment, toggled independently with **α_seg** / **D_seg**.
 
-- **Sample random 16** picks 16 random trajectories; **Show trajectories…** opens a popup to enter specific TRACK_IDs.
-- Independent toggles for **α**, **D**, **α_seg**, **D_seg** (e.g. hide the raw per‑frame lines and show only the segmentation).
-- **Save raw preds...** exports the prediction of α abd D for every trajectory and frame into a `csv` file.
-- **Save segments…** exports the predicted segment, with starting point, length and average α and D.
+**CP** and **State** toggles show/hide the dashed vertical lines marking the detected change points and diffusive state information, respectively. 
 
-<!-- IMAGE: seg_visualization_tab.png -->
+Tools:
+
+- **Sample random 16** picks 16 random trajectories; **Choose trajectories** opens a popup to enter specific `TRACK_ID`s.
+- **Save raw preds.** exports every trajectory's per-frame α, D and diffusive state to a `csv` (`experiment, traj_idx, frame, alpha, D, state`); `state` is the mode of the segment covering that frame, coded as `0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`.
+- **Save segments** exports the detected segments, with starting frame, length, mean α, mean D, and mode (`experiment, track_id, segment, start_frame, length, alpha, D, state`).
+
 ![Segmentation visualization grid with overlay](images/seg_visualization_tab.png)
-
 
 ## D vs α (density)
 
-Because there is one (α, log₁₀D) prediction **per frame**, the joint
-distribution is shown as a **2‑D density heatmap** rather than a scatter:
+This tab shows a **2-D density heatmap** for the per-frame tuple (α, log₁₀D). Each selected experiment is overlaid as its own semi-transparent colour.
 
-- α on X (fixed [0, 2]), log₁₀(D) on Y (auto‑ranged), colour = frame count
-  (linear or **log count scale**), with a colour‑scale bar.
-- Per‑experiment **marginal KDEs** (α top, log₁₀D right).
-- Experiment multi‑select, configurable **Bins**.
-- **Save data…** exports the per‑frame predictions (`track_id, frame, alpha, D`).
+The side plots show the **marginal histograms + KDEs** along the top (α) and right (log₁₀D) edges. Drag the plot's top or right border to resize either marginal strip.
 
-<!-- IMAGE: seg_dvsa_tab.png -->
+Tools:
+- Hovering the heatmap shows the (α, log₁₀D) value under the cursor.
+- Rubber-band **Zoom**, **Pan**, **Reset view**; a draggable **legend**.
+- Experiment multi-select in the side panel.
+
 ![Segmentation D vs α density heatmap](images/seg_dvsa_tab.png)
 
 ## Segment Stats
 
-Statistics computed from the change‑point segments, one point per segment:
+This tab shows the temporal statistics of the identified segments, together with the relation with the extracted α and D.
 
-- **Segment‑length histogram** (per experiment, overlaid outlines).
-- **Segment length vs α** and **Segment length vs D** 2‑D density heatmaps,
-  each with a side marginal KDE of the *y* variable (α on the left, *D* on the
-  right). All three plots share the segment‑length *x* axis.
+Plots:
+- **Segment-length histogram:** shows the distribution of segment lengths separated per experiment.
+- **Segment length vs α** and **Segment length vs D** 2-D density heatmaps, overlaid per experiment, each with a side marginal KDE of the *y* variable (α on the left, *D* on the right).
 
-<!-- IMAGE: seg_stats_tab.png -->
+Tools:
+- **Length bins**, **α bins** and **D bins** are set independently; all three plots share the segment-length *x* axis.
+- Rubber-band **Zoom**, **Pan**, **Reset view** on every plot.
+
 ![Segment statistics tab](images/seg_stats_tab.png)
+
+## Diffusive state
+
+This tabs gathers the diffusive state analysis It contains two plots:
+
+- **Top** — a grouped bar chart of the **percentage of segments** in each diffusive state, per experiment.
+- **Bottom** — the **segment-length distribution**, one colour-coded line per diffusive state, pooled over the selected experiments. A **Normalize (%)** checkbox switches between raw segment counts and each mode's own share of its segments (useful to compare the *shape* of the length distributions regardless of how many segments each mode has).
+
+The right-hand column mirrors the plot split allows you to select **Experiments** as well as which **Diffusive states** are shown in the segment length plot. An empty mode draws a flat line at zero.
+
+![Diffusive state tab](images/seg_diffusive_state_tab.png)

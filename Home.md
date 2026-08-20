@@ -20,6 +20,7 @@
   - [Visualization](Trajectory-Segmentation#visualization)
   - [D vs α (density)](Trajectory-Segmentation#d-vs-α-density)
   - [Segment Stats](Trajectory-Segmentation#segment-stats)
+  - [Diffusive state](Trajectory-Segmentation#diffusive-state)
 - [Machine learning models](ML-Models)
 - [Citing AnDi-J](#citing-andi-j)
 - [More resources](#more-resources)
@@ -33,7 +34,7 @@ AnDi-J is organised around two menu commands under **`Plugins ▸ AnDi`**:
 | Command | Purpose |
 |---|---|
 | [**Trajectory Analysis**](Trajectory-Analysis) | Per-trajectory observables: mean squared displacement (MSD) analysis, diffusion coefficient *D*, anomalous exponent *α*, the *D*–*α* plane, diffusion-model classification, and turning angles. |
-| [**Trajectory Segmentation**](Trajectory-Segmentation) | Per-frame predictions of *α* and *D* along each trajectory and change-point detection that splits a trajectory into homogeneous segments. |
+| [**Trajectory Segmentation**](Trajectory-Segmentation) | Per-frame predictions of *α* and *D* along each trajectory, change-point detection that splits it into homogeneous segments, and the diffusive state (immobile, confined, free diffusion, or directed) of each segment. |
 
 Both commands share the same **Data Manager** for loading and grouping data, and
 both can analyse several experiments (conditions) at once, each with its own
