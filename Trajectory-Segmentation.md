@@ -26,7 +26,7 @@ Tools:
 
 ![Segmentation visualization grid with overlay](images/seg_visualization_tab.png)
 
-## D vs α (density)
+## D vs α 
 
 This tab shows a **2-D density heatmap** for the per-frame tuple (α, log₁₀D). Each selected experiment is overlaid as its own semi-transparent colour.
 
