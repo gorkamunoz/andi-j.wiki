@@ -39,7 +39,9 @@ The Data Manager can be accessed at any time during analysis, allowing you to ad
 
 ![Data Manager window](images/data_manager.png)
 
-### Selecting the segmentation model
+---
+
+## Selecting the segmentation model
 
 This part of the manager exists only in Trajectory Segmentation. By default a pre-trained model is already selected, so the analysis can be run as is.
 

@@ -1,12 +1,13 @@
-This tool runs a per-frame segmentation model that predicts, **for every frame** of every trajectory, the local anomalous exponent *α*, the diffusion coefficient *D* (shown as log₁₀(*D*), due to its wide range of values) and the **diffusive state** — immobile, confined, free diffusion, or directed. It then detects **change points** to split each trajectory into homogeneous segments, each with its own mean α, mean *D*, and majority diffusive state. The window has four tabs; the **D vs α**, **Segment Stats** and **Diffusive state**.
+This tool runs a per-frame segmentation model that predicts, **for every frame** of every trajectory, the local anomalous exponent *α*, the diffusion coefficient *D* (shown as log₁₀(*D*), due to its wide range of values) and the **diffusive state** — immobile, confined, free diffusion, or directed. It then detects **change points** to split each trajectory into homogeneous segments, each with its own mean α, mean *D*, and majority diffusive state. The window has four tabs: **Visualization**, **D vs α**, **Segment Stats** and **Diffusive state**.
 
-> **Saving data:** per-frame predictions and per-segment statistics can be exported as `csv` files from the **Visualization** (see below).
+> **Saving data:** per-frame predictions and per-segment statistics can be exported as `csv` files from the **Visualization** tab (see below).
 
 ## Visualization
 
-A **4 × 4 grid** of prediction plots, one per trajectory. Each plot shows three pieces of information for every frame:
-1) Two lines shocasing **α** (red, right axis, range [0, 2]) and **log₁₀(D)** (blue, left axis, auto-scaled). 
-2) A colored strip showing the predict diffusive state with colorcode: <span style="display:inline-block;width:12px;height:12px;background:#787878;"></span> Immobile, 
+A **4 × 4 grid** of prediction plots, one per trajectory. Each plot shows the per-frame predictions for one trajectory:
+
+1) Two lines showcasing **α** (red, right axis, range [0, 2]) and **log₁₀(D)** (blue, left axis, auto-scaled).
+2) A coloured strip showing the predicted diffusive state, with colour code: <span style="display:inline-block;width:12px;height:12px;background:#787878;"></span> Immobile,
  <span style="display:inline-block;width:12px;height:12px;background:#E69F00;"></span> Confined,
  <span style="display:inline-block;width:12px;height:12px;background:#009E73;"></span> Free diffusion and
  <span style="display:inline-block;width:12px;height:12px;background:#CC79A7;"></span> Directed.
@@ -15,13 +16,13 @@ For α and D, two layers are overlaid:
 - The **raw per-frame prediction**, whose opacity is controlled by the **Raw α/D** slider.
 - The **segment step-line**, i.e. the mean of that variable over each detected segment, toggled independently with **α_seg** / **D_seg**.
 
-**CP** and **State** toggles show/hide the dashed vertical lines marking the detected change points and diffusive state information, respectively. 
+The **CP** toggle shows/hides the dashed vertical lines marking the detected change points; the **State** toggle shows/hides the diffusive-state strip.
 
 Tools:
 
 - **Sample random 16** picks 16 random trajectories; **Choose trajectories** opens a popup to enter specific `TRACK_ID`s.
-- **Save raw preds.** exports every trajectory's per-frame α, D and diffusive state to a `csv` (`experiment, traj_idx, frame, alpha, D, state`); `state` is the mode of the segment covering that frame, coded as `0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`.
-- **Save segments** exports the detected segments, with starting frame, length, mean α, mean D, and mode (`experiment, track_id, segment, start_frame, length, alpha, D, state`).
+- **Save raw preds.** exports every trajectory's per-frame α, D and diffusive state to a `csv` (`experiment, traj_idx, frame, alpha, D, state`); `state` is the state of the segment covering that frame, coded as `0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`.
+- **Save segments** exports the detected segments, with starting frame, length, mean α, mean D, and state (`experiment, track_id, segment, start_frame, length, alpha, D, state`).
 
 ![Segmentation visualization grid with overlay](images/seg_visualization_tab.png)
 
@@ -40,7 +41,7 @@ Tools:
 
 ## Segment Stats
 
-This tab shows the temporal statistics of the identified segments, together with the relation with the extracted α and D.
+This tab shows the temporal statistics of the identified segments, together with their relation to the extracted α and D.
 
 Plots:
 - **Segment-length histogram:** shows the distribution of segment lengths separated per experiment.
@@ -54,11 +55,11 @@ Tools:
 
 ## Diffusive state
 
-This tabs gathers the diffusive state analysis It contains two plots:
+This tab gathers the diffusive-state analysis. It contains two plots:
 
 - **Top** — a grouped bar chart of the **percentage of segments** in each diffusive state, per experiment.
-- **Bottom** — the **segment-length distribution**, one colour-coded line per diffusive state, pooled over the selected experiments. A **Normalize (%)** checkbox switches between raw segment counts and each mode's own share of its segments (useful to compare the *shape* of the length distributions regardless of how many segments each mode has).
+- **Bottom** — the **segment-length distribution**, one colour-coded line per diffusive state, pooled over the selected experiments. A **Normalize (%)** checkbox switches between raw segment counts and each state's distribution normalised to its own total (useful to compare the *shape* of the length distributions regardless of how many segments each state has).
 
-The right-hand column mirrors the plot split allows you to select **Experiments** as well as which **Diffusive states** are shown in the segment length plot. An empty mode draws a flat line at zero.
+The right-hand column mirrors that split: it lets you select the **Experiments** as well as which **Diffusive states** are shown in the segment-length plot. A state with no segments draws a flat line at zero.
 
 ![Diffusive state tab](images/seg_diffusive_state_tab.png)

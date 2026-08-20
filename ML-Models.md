@@ -2,10 +2,10 @@
 
 AnDi-J uses deep-learning models at different levels:
 
-- [Trajectory Analysis](Trajectory-Analysis): ML is an optional tool to compute the anomalous exponent *α* and compulsory to predict the diffusion model.
-- [Trajectory Segmentation](Trajectory-Segmentation): all predictions here are made with ML models: per-frame *α*, log₁₀(*D*), diffusion mode and change points detection along each trajectory.
+- [Trajectory Analysis](Trajectory-Analysis): ML is optional for computing the anomalous exponent *α* and required for predicting the diffusion model.
+- [Trajectory Segmentation](Trajectory-Segmentation): all predictions here are made with ML models: per-frame *α*, log₁₀(*D*), diffusive state and change-point detection along each trajectory.
 
-Both tasks come with bundled default models that work out of the box. You can also use your own models for any of the tasks above (see [below](#custom-models-for-trajectory-analysis) for more).
+Both tasks come with bundled default models that work out of the box. You can also use your own models for any of the tasks above (see [Custom models for Trajectory Analysis](#custom-models-for-trajectory-analysis) and [Custom models for Trajectory Segmentation](#custom-models-for-trajectory-segmentation)).
 
 ---
 
@@ -15,12 +15,12 @@ Two models ship with AnDi-J:
 
 | Model | Used in | Output | Reference |
 |---|---|---|---|
-| **andi-j-analysis** | Anomalous exponent (ML), Diffusion Model | one *α* per trajectory **and** the diffusion-model class (one network, two heads) | Uses as backbone a [STEP](https://arxiv.org/abs/2302.00410)-like model + further advances of [KISTEP](https://github.com/GabrielFernandezFernandez/kistep).
-| **andi-j-segmentation** | Trajectory Segmentation | per-frame *α*, *D* and diffusion mode, and diffusive change points | Based on [U-AnD-ME](https://iopscience.iop.org/article/10.1088/2515-7647/adf9aa).
+| **andi-j-analysis** | Anomalous exponent (ML), Diffusion Model | one *α* per trajectory **and** the diffusion-model class (one network, two heads) | Uses as backbone a [STEP](https://arxiv.org/abs/2302.00410)-like model + further advances of [KISTEP](https://github.com/GabrielFernandezFernandez/kistep). |
+| **andi-j-segmentation** | Trajectory Segmentation | per-frame *α*, *D* and diffusive state, plus change points | Based on [U-AnD-ME](https://iopscience.iop.org/article/10.1088/2515-7647/adf9aa). |
 
-Inference runs on **CPU** in the released build, using all available cores. Models have been developed as lightweight as possible, to ensure their broad usability on any modern computer specification.
+Inference runs on **CPU** in the released build, using all available cores. The models have been kept as lightweight as possible, so that they run on any reasonably modern computer.
 
-> **CUDA support:** Every predictor (bundled or custom, for both tasks) requests the **CUDA** GPU execution provider when it is available and falls back to CPU automatically; building the plugin from scratch against `onnxruntime_gpu` (with a matching CUDA/cuDNN install) is enough to run inference on the GPU, with no other change needed. 
+> **CUDA support:** Every predictor (bundled or custom, for both tasks) requests the **CUDA** GPU execution provider when it is available and falls back to CPU automatically; building the plugin from scratch against `onnxruntime_gpu` (with a matching CUDA/cuDNN install) is enough to run inference on the GPU, with no other change needed.
 
 ### andi-j-analysis
 
@@ -43,18 +43,20 @@ symmetry views: 4 rotations × 2 flips) trades ~8× compute for a small accuracy
 gain and is **off by default**.
 
 A detected segment's diffusive state is the **majority vote** of its frames'
-predicted modes; its α and D are the segment's mean.
+predicted states; its α and D are the segment's mean.
 
 ---
 
-### What is ONNX (and why)
+## What is ONNX (and why)
 
 **ONNX** (Open Neural Network Exchange) is a portable, framework-independent file
 format for a trained neural network: the graph of operations plus the learned
 weights, in a single `.onnx` file. It allows you to train in whichever Python framework you like (PyTorch, TensorFlow, scikit-learn…), then *export* the trained model to ONNX.
 
-All training models have been trained using `pytorch`. However, AnDi-J runs `.onnx` files with **ONNX Runtime** (the Java build), so at
-inference time **no Python is needed**, the model runs inside Fiji. This also means that when developing custom model, you must then build the associated `.onnx`. Below you will find how to do that for the different options available.
+The bundled models have all been trained using PyTorch. However, AnDi-J runs `.onnx` files with **ONNX Runtime** (the Java build), so at
+inference time **no Python is needed** — the model runs inside Fiji. This also means that when developing a custom model, you must export it to `.onnx` afterwards. Below you will find how to do that for the different options available.
+
+---
 
 ## Custom models for Trajectory Analysis
 
@@ -70,10 +72,7 @@ own** model for either per-trajectory prediction task:
 > network. A model you **Load** is single-purpose: an α model updates only α; a
 > classifier model updates only the diffusion-model tab.
 
-
----
-
-### Input:
+### Input
 
 For every trajectory the plugin builds one input tensor and calls your model:
 
@@ -99,7 +98,7 @@ frame. The plugin feeds these directly — it does **no** preprocessing.
 > relative-polar internally. That choice lives inside the model, not the
 > plugin.
 
-### Output: 
+### Output
 
 **Anomalous-exponent model**
 
@@ -109,8 +108,8 @@ frame. The plugin feeds these directly — it does **no** preprocessing.
 | **Meaning** | the predicted exponent α; the plugin reads element `[0]` |
 
 α should lie in `[0, 2]` (values outside are dropped from the histogram).
-The α prediction is a single 2D value, so the X / Y component buttons are
-disabled while ML α results are shown.
+The α prediction is a single value for the 2D trajectory, so the X / Y component
+buttons are disabled while ML α results are shown.
 
 **Diffusion-model classifier**
 
@@ -161,8 +160,7 @@ to `50`.
 > build a length tensor with `torch.ones_like(...).sum(dim=1)` and a position
 > index with `torch.cumsum(torch.ones_like(...), dim=1) - 1`, then use masks
 > instead of fixed slices), or expose the extra scalar as an additional model
-> input. The bundled model's converter (`convert_single_traj_v2_to_onnx.py`)
-> shows a worked example of both techniques.
+> input. 
 
 ### Verify an analysis model before loading
 
@@ -183,10 +181,10 @@ You want the output shape to be `(1, 1)` for an α model or `(1, 5)` for a
 classifier, and no error at either length.
 
 A ready-made pair of **test models** (an α estimator and a classifier) is
-provided in `pythons_helpers/make_test_onnx_models.py`:
+provided in `pythons_helpers/make_traj_analysis_test_onnx_models.py`:
 
 ```bash
-python make_test_onnx_models.py     # -> test_alpha.onnx, test_model.onnx
+python make_traj_analysis_test_onnx_models.py     # -> test_alpha.onnx, test_model.onnx
 ```
 
 Use them to confirm the Load path works end-to-end before wiring your own model.
@@ -220,10 +218,10 @@ either:
   produced by the bundled model. The diffusive state is the exception: it is
   only backed by the bundled model when the bundled model is *already* running
   for one of the other three; if you supply custom α, D and change-point
-  models and simply leave diffusive state unset, segments get no mode rather
-  than triggering an extra model run just for that.
+  models and simply leave diffusive state unset, segments get no diffusive
+  state rather than triggering an extra model run just for that.
 
-The plugin does no pre- or post-processing for your model: it feeds the raw trajectory in and reads your per-frame outputs out verbatim. Any procressing must be added within your `.onnx` file.
+The plugin does no pre- or post-processing for your model: it feeds the raw trajectory in and reads your per-frame outputs out verbatim. Any processing must be added within your `.onnx` file.
 
 ### Input: the raw trajectory
 
@@ -238,7 +236,7 @@ displacements, a fixed length, or padding, do it **inside** your model.
 ### Outputs: per-frame α, log D, change points and diffusive state
 
 Every output is **per frame**, length `T`, in the same frame order as the input.
-Shape `(1, T)` or `(1, T, 1)` are both accepted (`(1, T, K)` for `model_type`, see
+Shape `(1, T)` or `(1, T, 1)` are both accepted (`(1, T, 4)` for `model_type`, see
 below).
 
 | output | shape | meaning | used as-is? |
@@ -246,7 +244,7 @@ below).
 | `alpha` | `(1, T)` | anomalous exponent α per frame | yes, verbatim |
 | `logD`  | `(1, T)` | **log₁₀(D)** per frame | yes, verbatim (use `NaN` for undefined/immobile) |
 | `cp`    | `(1, T)` | change-point flag per frame, **0 or 1** | the plugin marks a change point at every interior frame where `cp ≥ 0.5` |
-| `model_type` | `(1, T, 4)` or `(1, T)` | **optional** — per-frame diffusive state: either class probabilities over the 4 AnDi modes (`0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`), or the class index directly | `(1, T, 4)` → per-frame `argmax`; `(1, T)` → per-frame rounded value. A segment's mode is the **majority vote** of its frames' values, shown in the *Diffusive state* tab |
+| `model_type` | `(1, T, 4)` or `(1, T)` | **optional** — per-frame diffusive state: either class probabilities over the four diffusive states (`0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`), or the class index directly | `(1, T, 4)` → per-frame `argmax`; `(1, T)` → per-frame rounded value. A segment's state is the **majority vote** of its frames' values, shown in the *Diffusive state* tab |
 
 Notes:
 
@@ -268,8 +266,7 @@ Notes:
 - **Combined model**: name the outputs `alpha`, `logD`, `cp` and, optionally,
   `model_type`. If unnamed, the plugin falls back to output order 0 = alpha,
   1 = logD, 2 = cp, 3 = model_type.
-- **Per-output model**: a single output; its name does not matter. In the
-  *ML model options* box this is the **Diffusive state** slot.
+- **Per-output model**: a single output; its name does not matter. 
 
 ### Exporting a segmentation model to ONNX (PyTorch example)
 
@@ -298,7 +295,7 @@ torch.onnx.export(
 ```
 
 For a **per-output** model, return a single `(1, T)` (or `(1, T, 4)` for the
-diffusive-mode slot) tensor and give it one `output_names` / `dynamic_axes`
+diffusive-state slot) tensor and give it one `output_names` / `dynamic_axes`
 entry.
 
 > **Length-derived-constants pitfall.** Do not bake the dummy length (200 here)
@@ -313,12 +310,12 @@ s = ort.InferenceSession("my_seg.onnx", providers=["CPUExecutionProvider"])
 for T in (37, 128, 240):
     out = s.run(None, {"input": np.random.randn(1, T, 2).astype("float32")})
     for name, arr in zip([o.name for o in s.get_outputs()], out):
-        print(T, name, arr.shape)     # each should be (1, T) or (1, T, 1)
+        print(T, name, arr.shape)     # (1, T) or (1, T, 1); (1, T, 4) for model_type
 ```
 
 If every output is length `T` for every `T`, it will load in the plugin.
 
-`pythons_helpers/make_seg_test_onnx_models.py` builds small **dummy** models
+`pythons_helpers/make_traj_seg_test_onnx_models.py` builds small **dummy** models
 (`seg_alpha.onnx`, `seg_logd.onnx`, `seg_cp.onnx`, `seg_modeltype.onnx`, and
 `seg_combined.onnx`, the last with all four outputs) that follow this contract,
 so you can exercise both the *Combined* and *Per output* Load modes before
