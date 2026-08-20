@@ -1,71 +1,79 @@
-# Machine‑learning models
+# Machine learning models
 
-## Default ML predictions
+AnDi-J uses deep-learning models at different levels:
 
-All inference runs on **CPU** via **ONNX Runtime**; the code is GPU‑ready
-(switching the dependency to `onnxruntime_gpu` enables CUDA automatically). The
-models share a common preprocessing: 2‑D Cartesian positions are converted to a
-**relative‑polar** representation (displacement magnitude `dr` and turn angle
-`dθ`), exactly matching the Python reference.
+- [Trajectory Analysis](Trajectory-Analysis): ML is an optional tool to compute the anomalous exponent *α* and compulsory to predict the diffusion model.
+- [Trajectory Segmentation](Trajectory-Segmentation): all predictions here are made with ML models: per-frame *α*, log₁₀(*D*), diffusion mode and change points detection along each trajectory.
 
-| Model | Used in | Output |
-|---|---|---|
-| **V2 single‑trajectory** | Anomalous exponent (ML), Diffusion Model | one *α* per trajectory **and** the diffusion‑model class (one network) |
-| **STEP** (`step_alpha`, `step_logd`) | Trajectory Segmentation | per‑frame *α* and per‑frame log₁₀(*D*) |
+Both tasks come with bundled default models that work out of the box. You can also use your own models for any of the tasks above (see [below](#custom-models-for-trajectory-analysis) for more).
 
-The STEP per‑frame inference is **batched by sequence length** for speed (no
-padding — trajectories of equal length are grouped into one inference call).
+---
 
-**ONNX conversion scripts** (`ML_analysis/pythons_for_plugin/`):
+## Bundled models
 
-- `convert_single_traj_v2_to_onnx.py` → `single_traj_v2.onnx`
-- `convert_step_to_onnx.py` → `step_alpha.onnx`, `step_logd.onnx`
+Two models ship with AnDi-J:
 
-After conversion, copy the `.onnx` files into `src/main/resources/models/` and
-rebuild so they are bundled into the plugin JAR.
+| Model | Used in | Output | Reference |
+|---|---|---|---|
+| **andi-j-analysis** | Anomalous exponent (ML), Diffusion Model | one *α* per trajectory **and** the diffusion-model class (one network, two heads) | Uses as backbone a [STEP](https://arxiv.org/abs/2302.00410)-like model + further advances of [KISTEP](https://github.com/GabrielFernandezFernandez/kistep).
+| **andi-j-segmentation** | Trajectory Segmentation | per-frame *α*, *D* and diffusion mode, and diffusive change points | Based on [U-AnD-ME](https://iopscience.iop.org/article/10.1088/2515-7647/adf9aa).
 
-> **Diffusion‑model class order.** The classifier's five outputs map to
-> `ATTM, CTRW, FBM, LW, SBM` in that order; this must match the model's training
-> labels.
+Inference runs on CPU in the released build. The current version does not have GPU support (expected in upcoming updates). Models have been developed as lighweight as possible, to ensure their broad usability in any modern computer specification.
 
+The two models use **different** input representations, taken into consideration internally by the plugin.
 
-## Custom ML Models
+- **andi-j-analysis** consumes the **relative-polar** representation — each step
+  as displacement magnitude `dr` and turn angle `dθ`, as proposed in [KISTEP](https://github.com/GabrielFernandezFernandez/kistep).
+- **andi-j-segmentation** consumes the raw **displacement** sequence
+  (`Δx`, `Δy`).
 
-AnDi Fiji ships with a default deep‑learning model, but you can plug in **your
-own** model for either prediction task:
+### andi-j-analysis
+
+A single-trajectory network that ingests the variable-length relative-polar
+sequence (as proposed in [KISTEP](https://github.com/GabrielFernandezFernandez/kistep)) and, through two output heads, jointly predicts the **anomalous
+exponent α** (regression) and the **diffusion-model class** (5-way
+classification: ATTM, CTRW, FBM, LW, SBM). It is a 1-D residual convolutional network with a self-attention block, and returns a single length-11 vector per trajectory (per-class α + class logits + a combined α). The backbone architecture has been inherited from [STEP](https://arxiv.org/abs/2302.00410).
+
+### andi-j-segmentation
+
+A 1-D **U-Net 3+** ([U-AnD-ME](https://iopscience.iop.org/article/10.1088/2515-7647/adf9aa)) containing an encoder–decoder with full-scale skip
+connections (6 depth levels). It takes the 2-channel displacement sequence and produces three per-frame heads: a **change-point probability** and the pair **[α, log₁₀(D)]**, each trajectory is zero-padded to the next multiple
+of **32** and trajectories are **batched by padded length** for speed. As trained for with the 2nd Andi Challenge  An
+optional **test-time augmentation** (averaging 8 symmetry views: 4 rotations × 2
+flips) trades ~8× compute for a small accuracy gain and is **off by default**.
+
+---
+
+## Custom models for Trajectory Analysis
+
+AnDi-J ships with a default deep-learning model, but you can plug in **your
+own** model for either per-trajectory prediction task:
 
 - **Anomalous exponent** (`Anomalous exponent` tab → **Type: Load**) — a model
   that predicts the exponent *α* for a trajectory.
 - **Diffusion model classification** (`Diffusion Model` tab → **Type: Load**) —
   a model that classifies a trajectory into one of the five diffusion models.
 
-You develop and train your model in Python (PyTorch, TensorFlow, scikit‑learn…),
-export it to **ONNX**, and load the `.onnx` file in the plugin. This page
-describes the exact input/output your model must expose and how to export it.
-
 > The bundled **Default** model predicts α *and* the diffusion model in one
-> network. A model you **Load** is single‑purpose: an α model updates only α; a
-> classifier model updates only the diffusion‑model tab.
+> network. A model you **Load** is single-purpose: an α model updates only α; a
+> classifier model updates only the diffusion-model tab.
 
-<!-- IMAGE: ml_load_type.png -->
-![The Type: Default / Load selector](images/ml_load_type.png)
 
----
+### What is ONNX (and why)
 
-## What is ONNX (and why)
+**ONNX** (Open Neural Network Exchange) is a portable, framework-independent file
+format for a trained neural network: the graph of operations plus the learned
+weights, in a single `.onnx` file. You train in whatever Python framework you
+like (PyTorch, TensorFlow, scikit-learn…), then *export* the trained model to
+ONNX.
 
-**ONNX** (Open Neural Network Exchange) is a portable, framework‑independent file
-format for machine‑learning models. You train in whatever Python framework you
-like, then export the trained model to a single `.onnx` file that describes its
-computation graph and weights.
-
-AnDi Fiji runs `.onnx` files with **ONNX Runtime** (the Java build), so at
+AnDi-J runs `.onnx` files with **ONNX Runtime** (the Java build), so at
 inference time **no Python is needed** — the model runs inside Fiji. This is why
 the plugin asks for an `.onnx` file rather than a PyTorch/TF checkpoint.
 
 ---
 
-## Input: what the plugin feeds your model
+### Input: what the plugin feeds your model
 
 For every trajectory the plugin builds one input tensor and calls your model:
 
@@ -74,29 +82,27 @@ For every trajectory the plugin builds one input tensor and calls your model:
 | **Name** | `input` (the first/only model input) |
 | **Shape** | `(1, T, 2)` — batch 1, one row per **frame**, two features |
 | **Type** | `float32` |
-| **Dynamic axis** | the `T` (sequence‑length) axis **must be dynamic** |
+| **Dynamic axis** | the `T` (sequence-length) axis **must be dynamic** |
 
 The two features are the **raw trajectory coordinates**:
 
 - column `0` = `x`
 - column `1` = `y`
 
-i.e. exactly the (x, y) positions from your loaded data (in µm), one row per
+i.e. exactly the (x, y) positions from your loaded data, one row per
 frame. The plugin feeds these directly — it does **no** preprocessing.
 
 > **Choose your own representation inside the model.** If your method works on
-> displacements, relative‑polar features `(dr, dθ)`, images, etc., compute that
+> displacements, relative-polar features `(dr, dθ)`, images, etc., compute that
 > transform as the first layers of your model (or in the exported graph). That
 > way training and inference stay identical and the plugin's contract stays
 > simple. The bundled *Default* model, for example, converts (x, y) to
-> relative‑polar internally — that choice lives inside the model, not the
+> relative-polar internally — that choice lives inside the model, not the
 > plugin.
 
----
+### Output: what the plugin reads back
 
-## Output: what the plugin reads back
-
-### Anomalous‑exponent model
+**Anomalous-exponent model**
 
 | | |
 |---|---|
@@ -105,10 +111,10 @@ frame. The plugin feeds these directly — it does **no** preprocessing.
 | **Meaning** | the predicted exponent α; the plugin reads element `[0]` |
 
 α should lie in `[0, 2]` (values outside are dropped from the histogram).
-The α prediction is a single 2‑D value, so the X / Y component buttons are
+The α prediction is a single 2D value, so the X / Y component buttons are
 disabled while ML α results are shown.
 
-### Diffusion‑model classifier
+**Diffusion-model classifier**
 
 | | |
 |---|---|
@@ -124,9 +130,7 @@ disabled while ML α results are shown.
 
 (A scalar output `(1, 1)` is accepted too and taken as a rounded class index.)
 
----
-
-## Exporting to ONNX (PyTorch example)
+### Exporting an analysis model to ONNX (PyTorch example)
 
 ```python
 import torch
@@ -148,29 +152,22 @@ torch.onnx.export(
 )
 ```
 
-The **`dynamic_axes`** entry for the sequence‑length axis is essential —
+The **`dynamic_axes`** entry for the sequence-length axis is essential —
 trajectories have different lengths, and without it the exported graph is locked
 to `50`.
 
-### Watch out: values derived from the sequence length
+> **Watch out: values derived from the sequence length.** If your `forward` uses
+> the length as a Python integer — e.g. `T = x.shape[1]` then `math.log(T)`,
+> `1/T`, or slicing like `x[:, T//2:]` — the ONNX tracer **bakes those in as
+> constants** for the dummy length, and the model is then wrong for other
+> lengths. Fixes: derive such quantities from the tensor shape at runtime (e.g.
+> build a length tensor with `torch.ones_like(...).sum(dim=1)` and a position
+> index with `torch.cumsum(torch.ones_like(...), dim=1) - 1`, then use masks
+> instead of fixed slices), or expose the extra scalar as an additional model
+> input. The bundled model's converter (`convert_single_traj_v2_to_onnx.py`)
+> shows a worked example of both techniques.
 
-If your `forward` uses the length as a Python integer — e.g. `T = x.shape[1]`
-then `math.log(T)`, `1/T`, or slicing like `x[:, T//2:]` — the ONNX tracer
-**bakes those in as constants** for the dummy length, and the model is then
-wrong for other lengths. Fixes:
-
-- derive such quantities from the tensor shape at runtime (e.g. build a length
-  tensor with `torch.ones_like(...).sum(dim=1)` and a position index with
-  `torch.cumsum(torch.ones_like(...), dim=1) - 1`, then use masks instead of
-  fixed slices), or
-- expose the extra scalar as an additional model input.
-
-The bundled model's converter (`convert_single_traj_v2_to_onnx.py`) shows a
-worked example of both techniques.
-
----
-
-## Verify before loading
+### Verify an analysis model before loading
 
 Check the exported graph in Python with ONNX Runtime, at **two different
 lengths**, before loading it in Fiji:
@@ -188,18 +185,16 @@ for T in (12, 137):                              # different trajectory lengths
 You want the output shape to be `(1, 1)` for an α model or `(1, 5)` for a
 classifier, and no error at either length.
 
-A ready‑made pair of **test models** (an α estimator and a classifier) is
+A ready-made pair of **test models** (an α estimator and a classifier) is
 provided in `pythons_helpers/make_test_onnx_models.py`:
 
 ```bash
 python make_test_onnx_models.py     # -> test_alpha.onnx, test_model.onnx
 ```
 
-Use them to confirm the Load path works end‑to‑end before wiring your own model.
+Use them to confirm the Load path works end-to-end before wiring your own model.
 
----
-
-## Loading in the plugin
+### Loading an analysis model in the plugin
 
 1. Run **Perform Analysis** so the trajectories are loaded.
 2. Open the relevant tab:
@@ -214,12 +209,122 @@ both α and the diffusion model, and keeps the two tabs in sync).
 
 ---
 
+## Custom models for Trajectory Segmentation
+
+Trajectory Segmentation can run your own ONNX model(s) instead of the bundled
+one. Pick **Load** in the *ML model options* box of the
+[segmentation Data Manager](Input-data#selecting-the-segmentation-model), then
+either:
+
+- **Combined model** — one `.onnx` that outputs all three quantities, or
+- **Per output** — one `.onnx` per output; any output you leave as *default* is
+  produced by the bundled model.
+
+Unlike the default model, **the plugin does no pre- or post-processing for your
+model**: it feeds the raw trajectory in and reads your per-frame outputs out
+verbatim. Everything else (differences, padding, test-time augmentation) is up
+to you, inside your graph.
+
+### Input: the raw trajectory
+
+| name | shape | dtype | meaning |
+|------|-------|-------|---------|
+| `input` | `(1, T, 2)` | float32 | raw positions — column 0 = x, column 1 = y, one row per frame |
+
+`T` (the number of frames) is **dynamic** — export the length axis as dynamic so
+your model accepts any trajectory length. If your architecture needs
+displacements, a fixed length, or padding, do it **inside** your model.
+
+### Outputs: per-frame α, log D and change points
+
+Every output is **per frame**, length `T`, in the same frame order as the input.
+Shape `(1, T)` or `(1, T, 1)` are both accepted.
+
+| output | shape | meaning | used as-is? |
+|--------|-----------|---------|-------------|
+| `alpha` | `(1, T)` | anomalous exponent α per frame | yes, verbatim |
+| `logD`  | `(1, T)` | **log₁₀(D)** per frame | yes, verbatim (use `NaN` for undefined/immobile) |
+| `cp`    | `(1, T)` | change-point flag per frame, **0 or 1** | the plugin marks a change point at every interior frame where `cp ≥ 0.5` |
+| `model_type` | `(1, T)` | pclass probabilities over the 5 AnDi-2 phenomenological models (single-state, multi-state, dimerization, confinement, immobile-traps) | aggregated (mean over frames → argmax) to one class per trajectory for the *Phenom. model* tab |
+
+Notes:
+
+- **D must be output as `log₁₀(D)`**, not linear D — that is exactly what the
+  plugin stores and plots, so nothing is transformed. If a frame has no
+  meaningful D (immobile / trapped), emit `NaN`; it will be shown as a gap and
+  left out of segment means.
+- **`cp` is a 0/1 flag**, one per frame. Frame 0 and the last frame are ignored
+  (they are trajectory ends, not change points). Emit `1` at the first frame of
+  each new segment.
+- Segments (used by the *D vs α* and *Segment Stats* tabs) are assembled by the
+  plugin from your `cp` output and the interval means of your `alpha` / `logD`.
+
+**Output names**
+
+- **Combined model**: name the outputs `alpha`, `logD`, `cp`. If unnamed, the
+  plugin falls back to output order 0 = alpha, 1 = logD, 2 = cp.
+- **Per-output model**: a single output; its name does not matter.
+
+### Exporting a segmentation model to ONNX (PyTorch example)
+
+```python
+import torch, torch.nn as nn
+
+class CombinedSeg(nn.Module):
+    def forward(self, x):                 # x: (1, T, 2) raw x,y
+        # ... your architecture; must handle a dynamic T ...
+        alpha = ...                       # (1, T)
+        logD  = ...                       # (1, T)  = log10(D)
+        cp    = ...                       # (1, T)  in {0,1}
+        return alpha, logD, cp
+
+m = CombinedSeg().eval()
+dummy = torch.zeros(1, 200, 2)            # any length; the axis is dynamic
+torch.onnx.export(
+    m, dummy, "my_seg.onnx",
+    input_names=["input"],
+    output_names=["alpha", "logD", "cp"],
+    dynamic_axes={"input": {1: "T"},
+                  "alpha": {1: "T"}, "logD": {1: "T"}, "cp": {1: "T"}},
+    opset_version=13, do_constant_folding=True,
+)
+```
+
+For a **per-output** model, return a single `(1, T)` tensor and give it one
+`output_names` / `dynamic_axes` entry.
+
+> **Length-derived-constants pitfall.** Do not bake the dummy length (200 here)
+> into any reshape/constant. Derive `T` from the input at runtime (`x.shape[1]`)
+> so the exported graph is truly length-agnostic.
+
+### Verify a segmentation model before loading
+
+```python
+import numpy as np, onnxruntime as ort
+s = ort.InferenceSession("my_seg.onnx", providers=["CPUExecutionProvider"])
+for T in (37, 128, 240):
+    out = s.run(None, {"input": np.random.randn(1, T, 2).astype("float32")})
+    for name, arr in zip([o.name for o in s.get_outputs()], out):
+        print(T, name, arr.shape)     # each should be (1, T) or (1, T, 1)
+```
+
+If every output is length `T` for every `T`, it will load in the plugin.
+
+`pythons_helpers/make_seg_test_onnx_models.py` builds small **dummy** models
+(`seg_alpha.onnx`, `seg_logd.onnx`, `seg_cp.onnx`, and `seg_combined.onnx`) that
+follow this contract, so you can exercise both the *Combined* and *Per output*
+Load modes before dropping in your real models.
+
+---
+
 ## Troubleshooting
+
+Applies to both analysis and segmentation models.
 
 | Symptom | Likely cause |
 |---|---|
-| "Output '…' not found" / wrong values | output not named `output`, or wrong shape |
-| Works for one dataset, wrong for another | sequence‑length axis not dynamic, or length‑derived constants baked in |
+| "Output '…' not found" / wrong values | output not named as expected, or wrong shape |
+| Works for one dataset, wrong for another | sequence-length axis not dynamic, or length-derived constants baked in |
 | Classes look shuffled | classifier class order ≠ `ATTM, CTRW, FBM, LW, SBM` |
 | α histogram empty | α outside `[0, 2]`, or NaNs — clamp/validate your output |
 | Load fails immediately | not a valid `.onnx`, or an opset ONNX Runtime 1.17 doesn't support (use opset ≤ 17) |

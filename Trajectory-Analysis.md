@@ -107,7 +107,7 @@ Features:
 ## Diffusion Model
 
 Classifies each trajectory into one of the five canonical anomalous-diffusion
-models — **ATTM, CTRW, FBM, LW, SBM** — using an ML model (default or custom, details [here](ML-Models)), and shows a **grouped bar chart** of the percentage of trajectories per experiment assigned
+models: **ATTM, CTRW, FBM, LW, SBM** (see [this paper](https://arxiv.org/abs/2105.06766) for more details). The predictions are done through an ML model (see details [here](ML-Models)), and shown a **grouped bar chart** of the percentage of trajectories per experiment assigned
 to each model.
 
 > If a population was selected in the D vs α plot, it will appear as its own experiment in this tab.

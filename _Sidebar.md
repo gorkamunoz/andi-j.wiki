@@ -9,7 +9,9 @@ Anomalous-diffusion analysis of SPT data in Fiji.
 
 **[Input data](Input-data)**
 
-- [Data Manager](Home#data-manager)
+- [Data Manager](Input-data#data-manager)
+- [Loading trajectories](Input-data#loading-trajectories)
+- [Selecting the segmentation model](Input-data#selecting-the-segmentation-model)
 
 **[Trajectory Analysis](Trajectory-Analysis)**
 
@@ -29,10 +31,10 @@ Anomalous-diffusion analysis of SPT data in Fiji.
 
 **[ML Models](ML-Models)**
 
-- [Default ML predictions](ML-Models#default-ml-predictions)
-- [Custom ML models](ML-Models#custom-ml-models)
-- [Exporting to ONNX](ML-Models#exporting-to-onnx-pytorch-example)
-- [Loading in the plugin](ML-Models#loading-in-the-plugin)
+- [Bundled models](ML-Models#bundled-models)
+- [What is ONNX](ML-Models#what-is-onnx-and-why)
+- [Custom models: Analysis](ML-Models#custom-models-for-trajectory-analysis)
+- [Custom models: Segmentation](ML-Models#custom-models-for-trajectory-segmentation)
 - [Troubleshooting](ML-Models#troubleshooting)
 
 **[Extras](Extras)**
