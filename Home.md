@@ -1,3 +1,7 @@
+<p align="center">
+<img width="100" src="https://github.com/gorkamunoz/andi-j/blob/main/utils/images/logo.png">
+</p>
+
 **AnDi-J** is a [Fiji](https://fiji.sc/)/ImageJ plugin for **anomalous-diffusion analysis of single-particle tracking (SPT) data**. Given input trajectories, it provides state-of-the-art machinery to analyse them, combining statistical and machine learning (ML) analysis. The plugin works at two scales: from single-trajectory analysis, returning properties for each of the input trajectories, to "*per-frame*" predictions, allowing for a fine-grained analysis and the segmentation of trajectories with expected diffusion changes.
 
 ---
@@ -44,16 +48,61 @@ colour, overlaid for comparison.
 
 ## Installation
 
-**Requirements:** Fiji / ImageJ with Java 8+.
+### Recommended
 
-1. Build or download the plugin JAR `andi-fiji-0.0.2.jar`.
-2. Copy **both** of these into `Fiji.app/jars/`:
-   - `andi-fiji-0.0.2.jar`
-   - `onnxruntime-1.17.0.jar` (the ONNX Runtime dependency used for the
-     machine-learning predictions)
-3. Restart Fiji. The commands appear under **`Plugins ▸ AnDi`**.
+1. Go to the [**Releases**](https://github.com/gorkamunoz/andi-j/releases) page of this repository.
+2. Under the latest release, download the file **`andi-j-X.Y.Z.jar`**.
+3. This plugin uses **ONNX Runtime** for its machine-learning predictions. It provides support both **CPU** and **GPU** (CUDA) support. The latter allows for much faster computations. The current release requires CUDA Toolkit 12.x and cuDNN 9.x for CUDA 12 (see below for other CUDA versions). You can download the corresponding file directly from Maven Central:
+   - CPU:
+   [`onnxruntime-1.26.0.jar`](https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime/1.26.0/onnxruntime-1.26.0.jar)
+   - GPU/CUDA: [`onnxruntime_gpu-1.26.0.jar`](https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime_gpu/1.26.0/onnxruntime_gpu-1.26.0.jar) 
+   
+4. Copy **both** `andi-j-X.Y.Z.jar` and `onnxruntime-1.17.0.jar` into the
+   **`Fiji.app/jars/`** folder. 
+5. **Restart Fiji.**
+6. The plugin is now available under **Plugins › AnDi-J**.
 
-> The default deep-learning models are bundled inside the plugin JAR as resources, so no extra download is required for ML predictions to work.
+### Build from scratch
+
+```bash
+git clone https://github.com/gorkamunoz/andi-j.git
+cd andi-j
+mvn clean package
+# then copy target/andi-j-*.jar into Fiji.app/jars/
+```
+
+`mvn clean package` also resolves `onnxruntime-1.17.0.jar` into your local
+Maven cache, so you can copy it from there instead of downloading it again:
+
+```bash
+cp ~/.m2/repository/com/microsoft/onnxruntime/onnxruntime/1.17.0/onnxruntime-1.17.0.jar Fiji.app/jars/
+```
+
+Requires Java 8+ and Maven. The build uses the [pom-scijava](https://github.com/scijava/pom-scijava) parent POM.
+
+**Debug mode:** AnDi-J keeps its diagnostics quiet by default. To see them, enable ImageJ's debug mode:
+
+**`Edit ▸ Options ▸ Misc… ▸ Debug mode`**
+
+and open **`Window ▸ Console`**. With debug mode on, the plugin prints information about the ML-models (ONNX model input/output tensor shapes and CPU/GPU usage). Genuine anomalies (e.g. a custom model returning an unexpected output type) are always reported, debug mode or not.
+
+#### Custom CUDA installation
+
+If your machine has a different CUDA toolkit installed than the recommended one, you must find the matching `onnxruntime_gpu` release: 
+
+1. Check your installed CUDA version: `nvcc --version` .
+2. Look up which `onnxruntime_gpu` release supports that CUDA version in the
+   [ONNX Runtime CUDA Execution Provider compatibility table](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html).
+3. Download the matching jar from Maven Central:
+   `https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime_gpu/<version>/onnxruntime_gpu-<version>.jar`
+4. Place that file in `Fiji.app/jars/`.
+5. Update the `andi-j` `pom.xml` file with the downloaded version: 
+```xml
+<artifactId>onnxruntime_gpu</artifactId>
+<version>1.xx.0</version>
+```
+6. Build the plugin from scratch. 
+5. Restart Fiji.
 
 ---
 
