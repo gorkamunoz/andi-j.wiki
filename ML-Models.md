@@ -181,7 +181,7 @@ You want the output shape to be `(1, 1)` for an α model or `(1, 5)` for a
 classifier, and no error at either length.
 
 A ready-made pair of **test models** (an α estimator and a classifier) is
-provided in `pythons_helpers/make_traj_analysis_test_onnx_models.py`:
+provided in `utils/pythons_helpers/make_traj_analysis_test_onnx_models.py`:
 
 ```bash
 python make_traj_analysis_test_onnx_models.py     # -> test_alpha.onnx, test_model.onnx
@@ -315,7 +315,7 @@ for T in (37, 128, 240):
 
 If every output is length `T` for every `T`, it will load in the plugin.
 
-`pythons_helpers/make_traj_seg_test_onnx_models.py` builds small **dummy** models
+`utils/pythons_helpers/make_traj_seg_test_onnx_models.py` builds small **dummy** models
 (`seg_alpha.onnx`, `seg_logd.onnx`, `seg_cp.onnx`, `seg_modeltype.onnx`, and
 `seg_combined.onnx`, the last with all four outputs) that follow this contract,
 so you can exercise both the *Combined* and *Per output* Load modes before
