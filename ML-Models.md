@@ -18,9 +18,7 @@ Two models ship with AnDi-J:
 | **andi-j-analysis** | Anomalous exponent (ML), Diffusion Model | one *α* per trajectory **and** the diffusion-model class (one network, two heads) | Uses as backbone a [STEP](https://arxiv.org/abs/2302.00410)-like model + further advances of [KISTEP](https://github.com/GabrielFernandezFernandez/kistep). |
 | **andi-j-segmentation** | Trajectory Segmentation | per-frame *α*, *D* and diffusive state, plus change points | Based on [U-AnD-ME](https://iopscience.iop.org/article/10.1088/2515-7647/adf9aa). |
 
-Inference runs on **CPU** in the released build, using all available cores. The models have been kept as lightweight as possible, so that they run on any reasonably modern computer.
-
-> **CUDA support:** Every predictor (bundled or custom, for both tasks) requests the **CUDA** GPU execution provider when it is available and falls back to CPU automatically; building the plugin from scratch against `onnxruntime_gpu` (with a matching CUDA/cuDNN install) is enough to run inference on the GPU, with no other change needed.
+Inference runs both in **CPU** and **GPU** support. See [Installation](Home#installation) for details.
 
 ### andi-j-analysis
 
