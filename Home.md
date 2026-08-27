@@ -112,7 +112,7 @@ If you found this package useful and used it in your projects, you can
 use the following to directly cite the package:
 
 ```
-Muñoz-Gil, G., XXXX
+soon
 ```
 
 ---
