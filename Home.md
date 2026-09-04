@@ -50,9 +50,9 @@ colour, overlaid for comparison.
 
 ### From the update site
 
-The easiest way to install AnDi-J, and to keep it up to date, is to [follow](/update-sites/following) the **AnDi-J** [update site](/update-sites):
+The easiest way to install AnDi-J, and to keep it up to date, is to [follow](https://imagej.net/update-sites/following) the **AnDi-J** [update site](https://imagej.net/list-of-update-sites/):
 
-1.  Start [Fiji](/software/fiji) (or [download and install it](/software/fiji/downloads) first).
+1.  Start **Fiji** (or [download and install it](https://imagej.net/software/fiji/downloads) first).
 2.  Select **Help › Update...** from the menu bar.
 3.  Click on the **Manage update sites** button.
 4.  Scroll down the list and tick the checkbox for the **AnDi-J** update site, then click **Close**. If **AnDi-J** is missing from the list, click **Update URLs** to refresh it.
