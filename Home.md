@@ -48,7 +48,23 @@ colour, overlaid for comparison.
 
 ## Installation
 
-### Recommended
+### From the update site
+
+The easiest way to install AnDi-J, and to keep it up to date, is to [follow](/update-sites/following) the **AnDi-J** [update site](/update-sites):
+
+1.  Start [Fiji](/software/fiji) (or [download and install it](/software/fiji/downloads) first).
+2.  Select **Help › Update...** from the menu bar.
+3.  Click on the **Manage update sites** button.
+4.  Scroll down the list and tick the checkbox for the **AnDi-J** update site, then click **Close**. If **AnDi-J** is missing from the list, click **Update URLs** to refresh it.
+5.  Click **Apply changes** to install the plugin.
+6.  Restart Fiji.
+
+The plugin is then available under **Plugins › AnDi-J**
+
+> The update site installs AnDi-J together with the **CPU** build of ONNX Runtime. For GPU (CUDA) acceleration, replace `onnxruntime-1.26.0.jar` with `onnxruntime_gpu-1.26.0.jar` ([link](https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime_gpu/1.26.0/onnxruntime_gpu-1.26.0.jar)) in the `Fiji.app/jars/` folder. See more below.
+
+
+### Manual installation
 
 1. Go to the [**Releases**](https://github.com/gorkamunoz/andi-j/releases) page of this repository.
 2. Under the latest plugin release, download the file **`andi-j-X.Y.Z.jar`**.
