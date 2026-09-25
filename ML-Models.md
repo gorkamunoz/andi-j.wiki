@@ -234,7 +234,7 @@ displacements, a fixed length, or padding, do it **inside** your model.
 ### Outputs: per-frame α, log D, change points and diffusive state
 
 Every output is **per frame**, length `T`, in the same frame order as the input.
-Shape `(1, T)` or `(1, T, 1)` are both accepted (`(1, T, 4)` for `model_type`, see
+Shape `(1, T)` or `(1, T, 1)` are both accepted (`(1, T, 4)` for `diffusive_state`, see
 below).
 
 | output | shape | meaning | used as-is? |
@@ -242,7 +242,7 @@ below).
 | `alpha` | `(1, T)` | anomalous exponent α per frame | yes, verbatim |
 | `logD`  | `(1, T)` | **log₁₀(D)** per frame | yes, verbatim (use `NaN` for undefined/immobile) |
 | `cp`    | `(1, T)` | change-point flag per frame, **0 or 1** | the plugin marks a change point at every interior frame where `cp ≥ 0.5` |
-| `model_type` | `(1, T, 4)` or `(1, T)` | **optional** — per-frame diffusive state: either class probabilities over the four diffusive states (`0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`), or the class index directly | `(1, T, 4)` → per-frame `argmax`; `(1, T)` → per-frame rounded value. A segment's state is the **majority vote** of its frames' values, shown in the *Diffusive state* tab |
+| `diffusive_state` | `(1, T, 4)` or `(1, T)` | **optional** — per-frame diffusive state: either class probabilities over the four diffusive states (`0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`), or the class index directly | `(1, T, 4)` → per-frame `argmax`; `(1, T)` → per-frame rounded value. A segment's state is the **majority vote** of its frames' values, shown in the *Diffusive state* tab |
 
 Notes:
 
@@ -253,17 +253,20 @@ Notes:
 - **`cp` is a 0/1 flag**, one per frame. Frame 0 and the last frame are ignored
   (they are trajectory ends, not change points). Emit `1` at the first frame of
   each new segment.
-- **`model_type` is optional.** Without it, a segment's diffusive state is left
+- **`diffusive_state` is optional.** Without it, a segment's diffusive state is left
   undefined and it is simply not counted in the *Diffusive state* tab.
 - Segments (used by the *D vs α*, *Segment Stats* and *Diffusive state* tabs)
   are assembled by the plugin from your `cp` output and the interval means /
-  majority vote of your `alpha` / `logD` / `model_type`.
+  majority vote of your `alpha` / `logD` / `diffusive_state`.
 
 **Output names**
 
 - **Combined model**: name the outputs `alpha`, `logD`, `cp` and, optionally,
-  `model_type`. If unnamed, the plugin falls back to output order 0 = alpha,
-  1 = logD, 2 = cp, 3 = model_type.
+  `diffusive_state`. If unnamed, the plugin falls back to output order 0 = alpha,
+  1 = logD, 2 = cp, 3 = diffusive_state.
+  > `model_type` is accepted as a deprecated alias for `diffusive_state`. It was
+  > the original name, but it clashed with the backbone's unrelated 5-class
+  > model-type head, so prefer `diffusive_state` in new models.
 - **Per-output model**: a single output; its name does not matter. 
 
 ### Exporting a segmentation model to ONNX (PyTorch example)
@@ -274,20 +277,20 @@ import torch, torch.nn as nn
 class CombinedSeg(nn.Module):
     def forward(self, x):                 # x: (1, T, 2) raw x,y
         # ... your architecture; must handle a dynamic T ...
-        alpha      = ...                  # (1, T)
-        logD       = ...                  # (1, T)     = log10(D)
-        cp         = ...                  # (1, T)     in {0,1}
-        model_type = ...                  # (1, T, 4)  softmax, optional
-        return alpha, logD, cp, model_type
+        alpha           = ...             # (1, T)
+        logD            = ...             # (1, T)     = log10(D)
+        cp              = ...             # (1, T)     in {0,1}
+        diffusive_state = ...             # (1, T, 4)  softmax, optional
+        return alpha, logD, cp, diffusive_state
 
 m = CombinedSeg().eval()
 dummy = torch.zeros(1, 200, 2)            # any length; the axis is dynamic
 torch.onnx.export(
     m, dummy, "my_seg.onnx",
     input_names=["input"],
-    output_names=["alpha", "logD", "cp", "model_type"],
+    output_names=["alpha", "logD", "cp", "diffusive_state"],
     dynamic_axes={"input": {1: "T"}, "alpha": {1: "T"}, "logD": {1: "T"},
-                  "cp": {1: "T"}, "model_type": {1: "T"}},
+                  "cp": {1: "T"}, "diffusive_state": {1: "T"}},
     opset_version=13, do_constant_folding=True,
 )
 ```
@@ -308,7 +311,7 @@ s = ort.InferenceSession("my_seg.onnx", providers=["CPUExecutionProvider"])
 for T in (37, 128, 240):
     out = s.run(None, {"input": np.random.randn(1, T, 2).astype("float32")})
     for name, arr in zip([o.name for o in s.get_outputs()], out):
-        print(T, name, arr.shape)     # (1, T) or (1, T, 1); (1, T, 4) for model_type
+        print(T, name, arr.shape)     # (1, T) or (1, T, 1); (1, T, 4) for diffusive_state
 ```
 
 If every output is length `T` for every `T`, it will load in the plugin.
@@ -331,4 +334,4 @@ Applies to both analysis and segmentation models.
 | Works for one dataset, wrong for another | sequence-length axis not dynamic, or length-derived constants baked in |
 | Classes look shuffled | classifier class order ≠ `ATTM, CTRW, FBM, LW, SBM` |
 | α histogram empty | α outside `[0, 2]`, or NaNs — clamp/validate your output |
-| Load fails immediately | not a valid `.onnx`, or an opset ONNX Runtime 1.17 doesn't support (use opset ≤ 17) |
+| Load fails immediately | not a valid `.onnx`, or exported with an opset newer than the bundled ONNX Runtime 1.26 supports — re-export with a lower `opset_version` |
