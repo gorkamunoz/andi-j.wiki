@@ -231,18 +231,18 @@ The plugin does no pre- or post-processing for your model: it feeds the raw traj
 your model accepts any trajectory length. If your architecture needs
 displacements, a fixed length, or padding, do it **inside** your model.
 
-### Outputs: per-frame α, log D, change points and diffusive state
+### Required outputs: per-frame α, log D, change points and diffusive state
 
-Every output is **per frame**, length `T`, in the same frame order as the input.
-Shape `(1, T)` or `(1, T, 1)` are both accepted (`(1, T, 4)` for `diffusive_state`, see
-below).
+All four outputs below are **required**. Each is **per frame**, length `T`, in the
+same frame order as the input. Shape `(1, T)` or `(1, T, 1)` are both accepted
+(`(1, T, 4)` for `diffusive_state`, see below).
 
 | output | shape | meaning | used as-is? |
 |--------|-----------|---------|-------------|
 | `alpha` | `(1, T)` | anomalous exponent α per frame | yes, verbatim |
 | `logD`  | `(1, T)` | **log₁₀(D)** per frame | yes, verbatim (use `NaN` for undefined/immobile) |
 | `cp`    | `(1, T)` | change-point flag per frame, **0 or 1** | the plugin marks a change point at every interior frame where `cp ≥ 0.5` |
-| `diffusive_state` | `(1, T, 4)` or `(1, T)` | **optional** — per-frame diffusive state: either class probabilities over the four diffusive states (`0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`), or the class index directly | `(1, T, 4)` → per-frame `argmax`; `(1, T)` → per-frame rounded value. A segment's state is the **majority vote** of its frames' values, shown in the *Diffusive state* tab |
+| `diffusive_state` | `(1, T, 4)` or `(1, T)` | per-frame diffusive state: either class probabilities over the four states (`0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`), or the class index directly | `(1, T, 4)` → per-frame `argmax`; `(1, T)` → per-frame rounded value |
 
 Notes:
 
@@ -252,19 +252,41 @@ Notes:
   left out of segment means.
 - **`cp` is a 0/1 flag**, one per frame. Frame 0 and the last frame are ignored
   (they are trajectory ends, not change points). Emit `1` at the first frame of
-  each new segment.
-- **`diffusive_state` is optional.** Without it, a segment's diffusive state is left
-  undefined and it is simply not counted in the *Diffusive state* tab.
-- Segments (used by the *D vs α*, *Segment Stats* and *Diffusive state* tabs)
-  are assembled by the plugin from your `cp` output and the interval means /
-  majority vote of your `alpha` / `logD` / `diffusive_state`.
+  each new segment, and apply whatever peak-picking or thresholding your method
+  needs *inside* the model.
+- **`diffusive_state` is shown per frame** in the *Visualization* tab's state
+  strip, so every predicted state is visible even when it is short-lived.
 
-**Output names**
+**Output names.** Name the outputs `alpha`, `logD`, `cp` and `diffusive_state`.
+If unnamed, the plugin falls back to output order 0 = alpha, 1 = logD, 2 = cp,
+3 = diffusive_state. A per-output model exposes a single output and its name does
+not matter.
 
-- **Combined model**: name the outputs `alpha`, `logD`, `cp` and, optionally,
-  `diffusive_state`. If unnamed, the plugin falls back to output order 0 = alpha,
-  1 = logD, 2 = cp, 3 = diffusive_state.
-- **Per-output model**: a single output; its name does not matter. 
+### Optional outputs: segment-level predictions
+
+A model may also report its own segments, for methods whose segment-level values
+are not a simple summary of the per-frame ones. These outputs are optional and
+are used only when **Model segments** is ticked in the *ML model options* box.
+`S` is the number of segments and is dynamic.
+
+| output | shape | meaning |
+|--------|-------|---------|
+| `seg_start`  | `(1, S)` | first frame of each segment, 0-based |
+| `seg_length` | `(1, S)` | number of frames in each segment |
+| `seg_alpha`  | `(1, S)` | anomalous exponent α of each segment |
+| `seg_logD`   | `(1, S)` | **log₁₀(D)** of each segment |
+| `seg_state`  | `(1, S)` | diffusive-state class index of each segment, 0–3 |
+
+- `seg_start` and `seg_length` are what identify a segment; a row whose
+  `seg_length` is `≤ 0`, or whose `seg_start` falls outside the trajectory, is
+  skipped, so the arrays may be padded to a fixed length.
+- Integer (`int32`/`int64`) or float arrays are both accepted.
+- With **Model segments** ticked and these outputs present, the segments are used
+  verbatim. Otherwise the plugin derives segments from `cp`, taking each
+  segment's α and log₁₀(D) as the interval mean and its state as the majority
+  vote of the frames it covers.
+
+Inference runs one trajectory per call, so the batch axis is always 1.
 
 ### Exporting a segmentation model to ONNX (PyTorch example)
 
@@ -277,7 +299,7 @@ class CombinedSeg(nn.Module):
         alpha           = ...             # (1, T)
         logD            = ...             # (1, T)     = log10(D)
         cp              = ...             # (1, T)     in {0,1}
-        diffusive_state = ...             # (1, T, 4)  softmax, optional
+        diffusive_state = ...             # (1, T, 4)  softmax over the 4 states
         return alpha, logD, cp, diffusive_state
 
 m = CombinedSeg().eval()
@@ -291,6 +313,10 @@ torch.onnx.export(
     opset_version=13, do_constant_folding=True,
 )
 ```
+
+A model that also reports its own segments returns the `seg_*` tensors after
+these four, naming them in `output_names` and marking their length axis dynamic
+with `{1: "S"}`.
 
 For a **per-output** model, return a single `(1, T)` (or `(1, T, 4)` for the
 diffusive-state slot) tensor and give it one `output_names` / `dynamic_axes`
@@ -314,8 +340,8 @@ for T in (37, 128, 240):
 If every output is length `T` for every `T`, it will load in the plugin.
 
 `utils/pythons_helpers/make_traj_seg_test_onnx_models.py` builds small **dummy** models
-(`seg_alpha.onnx`, `seg_logd.onnx`, `seg_cp.onnx`, `seg_modeltype.onnx`, and
-`seg_combined.onnx`, the last with all four outputs) that follow this contract,
+(`seg_alpha.onnx`, `seg_logd.onnx`, `seg_cp.onnx`, `seg_state.onnx`, and
+`seg_combined.onnx`, the last with all four required outputs) that follow this contract,
 so you can exercise both the *Combined* and *Per output* Load modes before
 dropping in your real models.
 
