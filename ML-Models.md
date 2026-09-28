@@ -264,9 +264,6 @@ Notes:
 - **Combined model**: name the outputs `alpha`, `logD`, `cp` and, optionally,
   `diffusive_state`. If unnamed, the plugin falls back to output order 0 = alpha,
   1 = logD, 2 = cp, 3 = diffusive_state.
-  > `model_type` is accepted as a deprecated alias for `diffusive_state`. It was
-  > the original name, but it clashed with the backbone's unrelated 5-class
-  > model-type head, so prefer `diffusive_state` in new models.
 - **Per-output model**: a single output; its name does not matter. 
 
 ### Exporting a segmentation model to ONNX (PyTorch example)
