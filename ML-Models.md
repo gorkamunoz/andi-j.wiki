@@ -67,13 +67,13 @@ below out, with all processing inside the model:
   3 = directed); frames with *α* > 1.9 are directed.
 - **Change points:** the local maxima of the change-point probability above 0.32,
   one flag at the first frame of each new segment.
-- **Segments** (`seg_*` outputs, used when **Model segments** is ticked, the
-  default): each segment's *α*, log₁₀(*D*) and diffusive-state probabilities are
-  the **median** over its frames; its state is the most probable one.
-
-With **Model segments** unticked, the plugin derives the segments from the
-change points instead: *α* and log₁₀(*D*) are the segment's mean and the
-diffusive state is the **majority vote** of its frames.
+- **Segments** (`seg_*` outputs): each segment's *α*, log₁₀(*D*) and
+  diffusive-state probabilities are the **median** over its frames; its state is
+  the most probable one.
+- **Immobile rule:** to improve the detection of immobile trajectories in
+  experimental data, the plugin assigns the immobile state to every frame and
+  segment with predicted *α* < 0.1. This rule applies only to the default model,
+  never to custom models.
 
 The plugin runs 4 trajectories at a time in parallel. On an 8-core CPU this takes
 about 175 ms per trajectory of 10–400 frames; compute grows with the trajectory
@@ -245,17 +245,19 @@ one. Pick **Load** in the *ML model options* box of the
 [segmentation Data Manager](Input-data#selecting-the-segmentation-model), then
 either:
 
-- **Combined model** — one `.onnx` that outputs α, log₁₀(D) and change points
-  (plus, optionally, the diffusive state), or
+- **Combined model** — one `.onnx` that outputs α, log₁₀(D), change points and
+  the diffusive state, and optionally its own segments (see
+  [Model segments](#optional-outputs-segment-level-predictions)), or
 - **Per output** — one `.onnx` per output (**α**, **D**, **Change points**,
   **Diffusive state**); any of α, D or change points you leave as *default* is
   produced by the bundled model. The diffusive state is the exception: it is
   only backed by the bundled model when the bundled model is *already* running
   for one of the other three; if you supply custom α, D and change-point
   models and simply leave diffusive state unset, segments get no diffusive
-  state rather than triggering an extra model run just for that.
+  state rather than triggering an extra model run just for that. Outputs that
+  come from the bundled model keep its [immobile rule](#andi-j-segmentation).
 
-The plugin does no pre- or post-processing for your model: it feeds the raw trajectory in and reads your per-frame outputs out verbatim. Any processing must be added within your `.onnx` file.
+The plugin does no pre- or post-processing for your model: it feeds the raw trajectory in and reads your outputs out verbatim (no clipping of α, no immobile rule). Any processing must be added within your `.onnx` file.
 
 ### Input: the raw trajectory
 
@@ -275,7 +277,7 @@ same frame order as the input. Shape `(1, T)` or `(1, T, 1)` are both accepted
 
 | output | shape | meaning | used as-is? |
 |--------|-----------|---------|-------------|
-| `alpha` | `(1, T)` | anomalous exponent α per frame | yes, verbatim |
+| `alpha` | `(1, T)` | anomalous exponent α per frame | yes, verbatim (the plots cover α in `[0, 2]`) |
 | `logD`  | `(1, T)` | **log₁₀(D)** per frame | yes, verbatim (use `NaN` for undefined/immobile) |
 | `cp`    | `(1, T)` | change-point flag per frame, **0 or 1** | the plugin marks a change point at every interior frame where `cp ≥ 0.5` |
 | `diffusive_state` | `(1, T, 4)` or `(1, T)` | per-frame diffusive state: either class probabilities over the four states (`0 = immobile, 1 = confined, 2 = free diffusion, 3 = directed`), or the class index directly | `(1, T, 4)` → per-frame `argmax`; `(1, T)` → per-frame rounded value |
@@ -300,10 +302,20 @@ not matter.
 
 ### Optional outputs: segment-level predictions
 
-A model may also report its own segments, for methods whose segment-level values
-are not a simple summary of the per-frame ones. These outputs are optional and
-are used only when **Model segments** is ticked in the *ML model options* box.
-`S` is the number of segments and is dynamic.
+A combined model may also report its own segments, for methods whose
+segment-level values are not a simple summary of the per-frame ones. The
+**Model segments** checkbox, shown under **Combined model** in the *ML model
+options* box and ticked by default, decides how segments are built:
+
+- **ticked:** the plugin reads the `seg_*` outputs below and uses them verbatim as
+  the segments. `seg_start` and `seg_length` must be present; if either is
+  missing, the plugin derives the segments from `cp` as when unticked.
+- **unticked:** the plugin ignores any `seg_*` output and derives the segments
+  from `cp`, taking each segment's α and log₁₀(D) as the interval mean and its
+  state as the majority vote of the frames it covers.
+
+*Per output* mode always derives the segments from `cp`. `S` is the number of
+segments and is dynamic.
 
 | output | shape | meaning |
 |--------|-------|---------|
@@ -315,12 +327,12 @@ are used only when **Model segments** is ticked in the *ML model options* box.
 
 - `seg_start` and `seg_length` are what identify a segment; a row whose
   `seg_length` is `≤ 0`, or whose `seg_start` falls outside the trajectory, is
-  skipped, so the arrays may be padded to a fixed length.
+  skipped, so the arrays may be padded to a fixed length. A segment that runs
+  past the last frame is cut at the end of the trajectory.
+- `seg_alpha`, `seg_logD` and `seg_state` are optional: a missing value is left
+  empty for that segment (not plotted, no diffusive state).
+- `seg_state` is rounded to the nearest class and limited to 0–3.
 - Integer (`int32`/`int64`) or float arrays are both accepted.
-- With **Model segments** ticked and these outputs present, the segments are used
-  verbatim. Otherwise the plugin derives segments from `cp`, taking each
-  segment's α and log₁₀(D) as the interval mean and its state as the majority
-  vote of the frames it covers.
 
 Inference runs one trajectory per call, so the batch axis is always 1.
 
@@ -392,5 +404,5 @@ Applies to both analysis and segmentation models.
 | "Output '…' not found" / wrong values | output not named as expected, or wrong shape |
 | Works for one dataset, wrong for another | sequence-length axis not dynamic, or length-derived constants baked in |
 | Classes look shuffled | classifier class order ≠ `ATTM, CTRW, FBM, LW, SBM` |
-| α histogram empty | α outside `[0, 2]`, or NaNs — clamp/validate your output |
+| α histogram empty | α outside `[0, 2]`, or NaNs — the plugin uses custom α verbatim, so clip/validate it inside your model |
 | Load fails immediately | not a valid `.onnx`, or exported with an opset newer than the bundled ONNX Runtime 1.26 supports — re-export with a lower `opset_version` |
