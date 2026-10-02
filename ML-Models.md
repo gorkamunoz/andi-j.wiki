@@ -51,19 +51,33 @@ of 10–400 frames).
 
 ### andi-j-segmentation
 
-A 1-D **U-Net 3+** ([U-AnD-ME](https://iopscience.iop.org/article/10.1088/2515-7647/adf9aa)), trained for the 2nd AnDi Challenge, containing an
-encoder–decoder with full-scale skip connections (6 depth levels). It takes the
-2-channel displacement sequence and produces, for every frame, a
-**change-point probability** and a 3-channel vector **[α, log₁₀(D), diffusive state]** —
-the third channel is the model's per-frame diffusive-state class (0 = immobile,
-1 = confined, 2 = free diffusion, 3 = directed). Each trajectory is zero-padded
-to the next multiple of **32**, and trajectories are **batched by padded
-length** for speed. An optional **test-time augmentation** (averaging 8
-symmetry views: 4 rotations × 2 flips) trades ~8× compute for a small accuracy
-gain and is **off by default**.
+A 1-D **U-Net 3+** ([U-AnD-ME](https://iopscience.iop.org/article/10.1088/2515-7647/adf9aa)):
+an encoder–decoder with full-scale skip connections (6 depth levels) on the
+trajectory's displacements, with dedicated heads for *α* (including a temporal
+branch of dilated convolutions), log₁₀(*D*) and the diffusive state. It follows
+the same contract as custom models: raw `(1, T, 2)` positions in, every output
+below out, with all processing inside the model:
 
-A detected segment's diffusive state is the **majority vote** of its frames'
-predicted states; its α and D are the segment's mean.
+- **Test-time augmentation, always on:** the network runs on the 8 symmetric
+  views of the trajectory (4 rotations × 2 reflections) and the per-frame
+  predictions are averaged, so the result does not depend on the orientation of
+  your data.
+- **Per frame:** *α* (clipped to [0, 1.999]), log₁₀(*D*) and the probabilities of
+  the four diffusive states (0 = immobile, 1 = confined, 2 = free diffusion,
+  3 = directed); frames with *α* > 1.9 are directed.
+- **Change points:** the local maxima of the change-point probability above 0.32,
+  one flag at the first frame of each new segment.
+- **Segments** (`seg_*` outputs, used when **Model segments** is ticked, the
+  default): each segment's *α*, log₁₀(*D*) and diffusive-state probabilities are
+  the **median** over its frames; its state is the most probable one.
+
+With **Model segments** unticked, the plugin derives the segments from the
+change points instead: *α* and log₁₀(*D*) are the segment's mean and the
+diffusive state is the **majority vote** of its frames.
+
+The plugin runs 4 trajectories at a time in parallel. On an 8-core CPU this takes
+about 175 ms per trajectory of 10–400 frames; compute grows with the trajectory
+length.
 
 ---
 

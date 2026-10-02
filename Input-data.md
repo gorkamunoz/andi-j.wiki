@@ -45,9 +45,8 @@ The Data Manager can be accessed at any time during analysis, allowing you to ad
 
 This part of the manager exists only in Trajectory Segmentation. By default a pre-trained model is already selected, so the analysis can be run as is.
 
-- **TTA** enables *test-time augmentation*: instead of a single prediction, the model is run on 8 symmetry transformations of each trajectory and the results are averaged. This typically gives a more stable prediction, at the cost of roughly 8× the compute time.
 - You can also **load your own models** for the predictions, either one model producing all outputs or one model per output. See [Custom models for Trajectory Segmentation](ML-Models#custom-models-for-trajectory-segmentation) for the input/output contract your model must follow.
 
-As a reference for runtime, the bundled default model with TTA off processes 500 trajectories of 200 frames in about 30 s on a laptop CPU (Intel Core i7-1165G7, 4 cores / 8 threads, no GPU). Inference uses all available cores. The current release runs entirely on CPU; GPU support is planned for a future release.
+As a reference for runtime, the bundled default model processes 500 trajectories of 200 frames in about 90 s on an 8-core CPU (no GPU), running 4 trajectories in parallel. With a CUDA GPU and the GPU build of ONNX Runtime, inference runs on the GPU (see [Installation](Home#installation)). The bundled model averages its predictions over 8 rotations and reflections of each trajectory; see [ML Models](ML-Models#andi-j-segmentation).
 
 ![Data Manager ml models](images/data_manager_ml.png)
