@@ -71,9 +71,8 @@ below out, with all processing inside the model:
   diffusive-state probabilities are the **median** over its frames; its state is
   the most probable one.
 - **Immobile rule:** to improve the detection of immobile trajectories in
-  experimental data, the plugin assigns the immobile state to every frame and
-  segment with predicted *α* < 0.1. This rule applies only to the default model,
-  never to custom models.
+  experimental data, this model assigns the immobile state to every frame and
+  segment with predicted *α* < 0.1. 
 
 The plugin runs 4 trajectories at a time in parallel. On an 8-core CPU this takes
 about 175 ms per trajectory of 10–400 frames; compute grows with the trajectory
@@ -257,7 +256,7 @@ either:
   state rather than triggering an extra model run just for that. Outputs that
   come from the bundled model keep its [immobile rule](#andi-j-segmentation).
 
-The plugin does no pre- or post-processing for your model: it feeds the raw trajectory in and reads your outputs out verbatim (no clipping of α, no immobile rule). Any processing must be added within your `.onnx` file.
+The plugin does no pre- or post-processing for your model: it feeds the raw trajectory in and reads your outputs out verbatim. Any processing must be added within your `.onnx` file.
 
 ### Input: the raw trajectory
 
