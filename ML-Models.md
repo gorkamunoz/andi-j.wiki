@@ -46,7 +46,7 @@ Inside the model, each trajectory is:
 On the 2D trajectories of the 1st AnDi Challenge benchmark it reaches an *α* MAE of
 0.137 and a classification F1 of 0.892, above every challenge participant in both
 tasks. Compute grows with the trajectory length, and the plugin runs one trajectory
-per CPU core in parallel (on an 8-core CPU, about 60 ms per trajectory for lengths
+per CPU core in parallel (on an 8-core CPU, about 35 ms per trajectory for lengths
 of 10–400 frames).
 
 ### andi-j-segmentation
