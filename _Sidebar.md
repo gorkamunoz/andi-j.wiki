@@ -28,6 +28,7 @@ Anomalous-diffusion analysis of SPT data in Fiji.
 - [Visualization](Trajectory-Segmentation#visualization)
 - [D vs α (density)](Trajectory-Segmentation#d-vs-α-density)
 - [Segment Stats](Trajectory-Segmentation#segment-stats)
+- [Diffusive state](Trajectory-Segmentation#diffusive-state)
 
 **[ML Models](ML-Models)**
 
@@ -36,11 +37,6 @@ Anomalous-diffusion analysis of SPT data in Fiji.
 - [Custom models: Analysis](ML-Models#custom-models-for-trajectory-analysis)
 - [Custom models: Segmentation](ML-Models#custom-models-for-trajectory-segmentation)
 - [Troubleshooting](ML-Models#troubleshooting)
-
-**[Extras](Extras)**
-
-- [Methods and definitions](Extras#methods-and-definitions)
-- [Building from source](Extras#building-from-source)
 
 **About**
 
