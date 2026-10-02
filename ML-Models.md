@@ -7,6 +7,8 @@ AnDi-J uses deep-learning models at different levels:
 
 Both tasks come with bundled default models that work out of the box. You can also use your own models for any of the tasks above (see [Custom models for Trajectory Analysis](#custom-models-for-trajectory-analysis) and [Custom models for Trajectory Segmentation](#custom-models-for-trajectory-segmentation)).
 
+> Benchmark your custom models with this [online tool](https://gorkamunoz.github.io/andi-j/).
+
 ---
 
 ## Bundled models
