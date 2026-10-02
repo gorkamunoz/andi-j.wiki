@@ -12,6 +12,8 @@
 - [Installation](#installation)
 - [Input data](Input-data)
   - [Data Manager](Input-data#data-manager)
+    - [Loading trajectories](Input-data#loading-trajectories)
+  - [Selecting the segmentation model](Input-data#selecting-the-segmentation-model)
 - [Trajectory Analysis](Trajectory-Analysis)
   - [tMSD Visualization](Trajectory-Analysis#tmsd-visualization)
   - [Diffusion coefficient](Trajectory-Analysis#diffusion-coefficient)
@@ -33,11 +35,11 @@
 
 ## Overview
 
-AnDi-J is organised around two menu commands under **`Plugins ▸ AnDi`**:
+AnDi-J is organised around two menu commands under **`Plugins ▸ AnDi-J`**:
 
 | Command | Purpose |
 |---|---|
-| [**Trajectory Analysis**](Trajectory-Analysis) | Per-trajectory observables: mean squared displacement (MSD) analysis, diffusion coefficient *D*, anomalous exponent *α*, the *D*–*α* plane, diffusion-model classification, and turning angles. |
+| [**Trajectory Analysis**](Trajectory-Analysis) | Per-trajectory observables: mean squared displacement (MSD) analysis, diffusion coefficient *D*, anomalous exponent *α*, the *D*–*α* plane, diffusion-model classification, turning angles and PSD. |
 | [**Trajectory Segmentation**](Trajectory-Segmentation) | Per-frame predictions of *α* and *D* along each trajectory, change-point detection that splits it into homogeneous segments, and the diffusive state (immobile, confined, free diffusion, or directed) of each segment. |
 
 Both commands share the same **Data Manager** for loading and grouping data, and
