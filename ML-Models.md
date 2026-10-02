@@ -15,17 +15,38 @@ Two models ship with AnDi-J:
 
 | Model | Used in | Output | Reference |
 |---|---|---|---|
-| **andi-j-analysis** | Anomalous exponent (ML), Diffusion Model | one *α* per trajectory **and** the diffusion-model class (one network, two heads) | Uses as backbone a [STEP](https://arxiv.org/abs/2302.00410)-like model + further advances of [KISTEP](https://github.com/GabrielFernandezFernandez/kistep). |
+| **andi-j-analysis** | Anomalous exponent (ML), Diffusion Model | one *α* per trajectory **and** the diffusion-model class (two networks in one model file) | Based on the convolutional networks of [Granik et al. (2019)](https://doi.org/10.1016/j.bpj.2019.06.015). |
 | **andi-j-segmentation** | Trajectory Segmentation | per-frame *α*, *D* and diffusive state, plus change points | Based on [U-AnD-ME](https://iopscience.iop.org/article/10.1088/2515-7647/adf9aa). |
 
 Inference runs both in **CPU** and **GPU** support. See [Installation](Home#installation) for details.
 
 ### andi-j-analysis
 
-A single-trajectory network that ingests the variable-length relative-polar
-sequence (as proposed in [KISTEP](https://github.com/GabrielFernandezFernandez/kistep)) and, through two output heads, jointly predicts the **anomalous
-exponent α** (regression) and the **diffusion-model class** (5-way
-classification: ATTM, CTRW, FBM, LW, SBM). It is a 1-D residual convolutional network with a self-attention block, and returns a single length-11 vector per trajectory (per-class α + class logits + a combined α). The backbone architecture has been inherited from [STEP](https://arxiv.org/abs/2302.00410).
+Two convolutional networks with the same architecture, after
+[Granik et al. (2019)](https://doi.org/10.1016/j.bpj.2019.06.015): five parallel
+blocks of dilated causal convolutions, max-pooled over time and followed by dense
+layers. One predicts the **anomalous exponent α** as a probability distribution
+over the 40 values 0.05, 0.10, …, 2.00; the other the **diffusion-model class**
+(ATTM, CTRW, FBM, LW, SBM). Both ship in a single `.onnx` file that follows the same
+input contract as custom models (raw `(1, T, 2)` positions) and returns two outputs,
+`alpha` `(1, 1)` and `model` `(1, 5)`.
+
+Inside the model, each trajectory is:
+
+1. cut to its last 1000 positions and shifted to start at the origin;
+2. turned into displacements, zero-padded at the front to a fixed length of 1000 and
+   divided by the mean step size;
+3. run through both networks for the 8 symmetric views of the trajectory (sign
+   flips of *x* and *y*, and swapping *x* and *y*), whose probabilities are
+   averaged;
+4. read out: *α* is the median of the exponent distribution; the class scores of
+   ATTM and CTRW are multiplied by the probability that *α* ≤ 1, and that of LW by
+   the probability that *α* > 1.
+
+On the 2D trajectories of the 1st AnDi Challenge benchmark it reaches an *α* MAE of
+0.137 and a classification F1 of 0.892, above every challenge participant in both
+tasks. Every trajectory costs the same compute (about 70 ms on a laptop CPU),
+whatever its length.
 
 ### andi-j-segmentation
 
@@ -67,7 +88,7 @@ own** model for either per-trajectory prediction task:
   a model that classifies a trajectory into one of the five diffusion models.
 
 > The bundled **Default** model predicts α *and* the diffusion model in one
-> network. A model you **Load** is single-purpose: an α model updates only α; a
+> run. A model you **Load** is single-purpose: an α model updates only α; a
 > classifier model updates only the diffusion-model tab.
 
 ### Input
@@ -92,9 +113,9 @@ frame. The plugin feeds these directly — it does **no** preprocessing.
 > displacements, relative-polar features `(dr, dθ)`, images, etc., compute that
 > transform as the first layers of your model (or in the exported graph). That
 > way training and inference stay identical and the plugin's contract stays
-> simple. The bundled *Default* model, for example, converts (x, y) to
-> relative-polar internally. That choice lives inside the model, not the
-> plugin.
+> simple. The bundled *Default* model, for example, shifts each trajectory to
+> the origin and converts it to normalised displacements internally. That
+> choice lives inside the model, not the plugin.
 
 ### Output
 

@@ -83,7 +83,7 @@ points to define a slope reliably.
 
 Uses a neural network to predict the exponent, typically a much more accurate technique than the tMSD approach (as shown in the [AnDi 1 Challenge](https://arxiv.org/abs/2105.06766)). Two options:
 
-1) **Default**: uses a pre-trained model of comparable accuracy to the best models in the AnDi 1 Challenge. This model internally also predicts the diffusion model, so running it automatically populates the **Diffusion Model** tab (see below).
+1) **Default**: uses a pre-trained model that outperforms every method of the AnDi 1 Challenge on 2D trajectories (see [ML Models](ML-Models#andi-j-analysis)). This model internally also predicts the diffusion model, so running it automatically populates the **Diffusion Model** tab (see below).
 2) **Load**: allows you to load a custom α predictor. See [ML Models](ML-Models) for details on this.
 
 </details>
