@@ -1,6 +1,6 @@
 This tool runs a per-frame segmentation model that predicts, **for every frame** of every trajectory, the local anomalous exponent *α*, the diffusion coefficient *D* (shown as log₁₀(*D*), due to its wide range of values) and the **diffusive state** — immobile, confined, free diffusion, or directed. It then detects **change points** to split each trajectory into homogeneous segments, each with its own α, *D* and diffusive state (see [ML Models](ML-Models#andi-j-segmentation) for how the default model computes them). The window has four tabs: **Visualization**, **D vs α**, **Segment Stats** and **Diffusive state**.
 
-> **Saving data:** per-frame predictions and per-segment statistics can be exported as `csv` files from the **Visualization** tab (see below).
+> **Saving data:** per-frame predictions and per-segment statistics can be exported as `csv` files from the **Visualization** tab (see below). The **D vs α**, **Segment Stats** and **Diffusive state** tabs have a **Save plot** button that exports the plot, with all its panels, as a vector image (`svg`).
 
 ## Visualization
 
