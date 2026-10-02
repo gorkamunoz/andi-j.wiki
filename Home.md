@@ -1,5 +1,5 @@
 <p align="center">
-<img width="100" src="https://github.com/gorkamunoz/andi-j/blob/main/utils/images/logo.png">
+<img width="100" src="images/logo.png">
 </p>
 
 **AnDi-J** is a [Fiji](https://fiji.sc/)/ImageJ plugin for **anomalous-diffusion analysis of single-particle tracking (SPT) data**. Given input trajectories, it provides state-of-the-art machinery to analyse them, combining statistical and machine learning (ML) analysis. The plugin works at two scales: from single-trajectory analysis, returning properties for each of the input trajectories, to "*per-frame*" predictions, allowing for a fine-grained analysis and the segmentation of trajectories with expected diffusion changes.

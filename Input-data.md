@@ -11,7 +11,7 @@ row per spot. The required columns are:
 Spots are grouped by `TRACK_ID` and sorted by frame; gaps in `FRAME` are handled
 where relevant (e.g. MSD and eMSD lookups are gap-aware).
 
-> **Generating test data.** [Here](https://github.com/gorkamunoz/andi_fiji/tree/main/pythons_helpers) we provide scripts that use Python and the [`andi_datasets`](https://github.com/AnDiChallenge/andi_datasets) library to produce example test `csv` files.
+> **Generating test data.** [Here](https://github.com/gorkamunoz/andi-j/tree/main/utils/pythons_helpers) we provide scripts that use Python and the [`andi_datasets`](https://github.com/AnDiChallenge/andi_datasets) library to produce example test `csv` files.
 
 ---
 
