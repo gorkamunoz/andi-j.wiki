@@ -34,8 +34,8 @@ input contract as custom models (raw `(1, T, 2)` positions) and returns two outp
 Inside the model, each trajectory is:
 
 1. cut to its last 1000 positions and shifted to start at the origin;
-2. turned into displacements, zero-padded at the front to a fixed length of 1000 and
-   divided by the mean step size;
+2. zero-padded at the front, turned into displacements and divided by the mean step
+   size;
 3. run through both networks for the 8 symmetric views of the trajectory (sign
    flips of *x* and *y*, and swapping *x* and *y*), whose probabilities are
    averaged;
@@ -45,8 +45,9 @@ Inside the model, each trajectory is:
 
 On the 2D trajectories of the 1st AnDi Challenge benchmark it reaches an *α* MAE of
 0.137 and a classification F1 of 0.892, above every challenge participant in both
-tasks. Every trajectory costs the same compute (about 70 ms on a laptop CPU),
-whatever its length.
+tasks. Compute grows with the trajectory length, and the plugin runs one trajectory
+per CPU core in parallel (on an 8-core CPU, about 60 ms per trajectory for lengths
+of 10–400 frames).
 
 ### andi-j-segmentation
 
