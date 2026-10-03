@@ -20,7 +20,7 @@ Two models ship with AnDi-J:
 | **andi-j-analysis** | Anomalous exponent (ML), Diffusion Model | one *α* per trajectory **and** the diffusion-model class (two networks in one model file) | Based on the convolutional networks of [Granik et al. (2019)](https://doi.org/10.1016/j.bpj.2019.06.015). |
 | **andi-j-segmentation** | Trajectory Segmentation | per-frame *α*, *D* and diffusive state, plus change points | Based on [U-AnD-ME](https://iopscience.iop.org/article/10.1088/2515-7647/adf9aa). |
 
-Inference runs both in **CPU** and **GPU** support. See [Installation](Home#installation) for details.
+Inference runs on **CPU** or **GPU**. See [Installation](Home#installation) for details.
 
 ### andi-j-analysis
 
