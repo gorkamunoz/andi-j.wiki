@@ -37,6 +37,7 @@ Anomalous-diffusion analysis of SPT data in Fiji.
 - [Custom models: Analysis](ML-Models#custom-models-for-trajectory-analysis)
 - [Custom models: Segmentation](ML-Models#custom-models-for-trajectory-segmentation)
 - [Troubleshooting](ML-Models#troubleshooting)
+- [Contributing a model](ML-Models#contributing-a-model)
 
 **About**
 
