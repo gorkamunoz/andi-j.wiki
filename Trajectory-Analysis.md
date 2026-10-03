@@ -2,7 +2,7 @@ This tool allows to perform single-trajectory analysis of the input experiments.
 experiment can be toggled on/off and, where
 relevant, restricted to the **2D**, **X**, or **Y** component.
 
-> **Saving data:** every tab has a **Save plot** button that exports its plot as a vector image (`svg`), which you can edit in tools such as Inkscape or Illustrator. The **Diffusion coefficient**, **Anomalous exponent**, **Diffusion Model**, **Turning Angles** and **PSD** tabs also save their values as a `csv` file for further analysis (**Save D…**, **Save α…**, **Save models…**, **Save angles…** and **Save PSD…**).
+> **Saving data:** every tab has a **Save plot** button that exports its plot as a vector image (`svg`), which you can edit in tools such as Inkscape or Illustrator. The **Diffusion coefficient**, **Anomalous exponent**, **Diffusion Model**, **Turning Angles** and **PSD** tabs also save their values as a `csv` file for further analysis (**Save D…**, **Save α…**, **Save models…**, **Save angles…** and **Save PSD…**). In **D vs α**, tagged populations can be saved as trajectory files (see [Population tagging](#d-vs-α)).
 
 ## tMSD Visualization
 
@@ -103,7 +103,7 @@ A scatter of **one point per trajectory** in the *D*–*α* plane. Both quantiti
 Features:
 
 - **Marginal KDEs:** the plots along the top and right edges show a kernel density estimate of the population for α and *D*, respectively.
-- **Population tagging:** In **Select** mode, *circle* (lasso) a cluster of points (see blue area in the figure below), type a name in **Population tag:** and click **Tag population**. The enclosed trajectories are recoloured to a shade of their parent colour and added as a new dataset to the **Turning Angles** and **Diffusion Model** tabs. A management table below the plot lists each population (tag, source datasets, colour — click the colour to change it).
+- **Population tagging:** In **Select** mode, *circle* (lasso) a cluster of points (see blue area in the figure below), type a name in **Population tag:** and click **Tag population**. The enclosed trajectories are recoloured to a shade of their parent colour and added as a new dataset to the **Turning Angles** and **Diffusion Model** tabs. A management table below the plot lists each population (tag, source datasets, colour — click the colour to change it). Click **Save…** in the **Save** column to export the population's trajectories as a `csv` in the [input format](Input-data) (`TRACK_ID, POSITION_X, POSITION_Y, POSITION_T, FRAME`), plus an `EXPERIMENT` column naming the experiment each trajectory comes from. The file can be loaded again in the Data Manager, which ignores the extra column. `TRACK_ID` keeps the trajectory's id when the population comes from one experiment and is renumbered from 0 when it mixes several, so ids stay unique; commas in experiment names are written as semicolons.
 - **Plot manipulation:** Log D axis toggle, rubber-band **Zoom**, **Pan**, **Reset view**.
 
 ![D vs α scatter with marginal KDEs and a tagged population](images/D_vs_alpha_tab.png)
