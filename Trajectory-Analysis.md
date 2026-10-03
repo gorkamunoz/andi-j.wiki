@@ -2,7 +2,7 @@ This tool allows to perform single-trajectory analysis of the input experiments.
 experiment can be toggled on/off and, where
 relevant, restricted to the **2D**, **X**, or **Y** component.
 
-> **Saving data:** In each tab you can save the relevant quantity as a `csv` file for further analysis.
+> **Saving data:** every tab has a **Save plot** button that exports its plot as a vector image (`svg`), which you can edit in tools such as Inkscape or Illustrator. The **Diffusion coefficient**, **Anomalous exponent**, **Diffusion Model**, **Turning Angles** and **PSD** tabs also save their values as a `csv` file for further analysis (**Save D…**, **Save α…**, **Save models…**, **Save angles…** and **Save PSD…**).
 
 ## tMSD Visualization
 
@@ -26,7 +26,23 @@ Estimates the diffusion coefficient *D* per trajectory from a linear fit of the
 tMSD vs lag-time (mirroring `andi_datasets` `get_diff_coeff`), shown as a
 histogram. Dashed lines show the mean over the experiment.
 
-You can configure the time lags at will, depending on the conditions of your experiment. For guidance on what to choose, we recommend:
+You can configure the time lags at will, depending on the conditions of your experiment. Three formats are accepted:
+
+1. **`[min, max]` — a fixed integer range.** When the second value is an integer ≥ 1 and larger than the first, the fit uses every lag from `min` to `max`, the **same for all trajectories**. Example: `[1, 20]` uses lags 1, 2, …, 20.
+
+2. **`[min, fraction]` — a per-trajectory (adaptive) range.** When the second value is between 0 and 1, it is read as a *fraction of each trajectory's
+   length*: the fit uses lags from `min` up to `floor(fraction × length)` (with a
+   small lower bound of 4), computed **independently for every trajectory**, so
+   short trajectories automatically get a shorter maximum lag. Example (and
+   default): `[1, 0.1]` fits from lag 1 up to 10 % of each trajectory's length.
+
+3. **`[t₁, t₂, t₃, …]` — an explicit list.** Any comma-separated list of positive
+   integers is used verbatim as the set of lags for every trajectory. Example:
+   `[1, 2, 4, 8]`.
+
+
+
+For guidance on what to choose, we recommend:
 
 - Kepten, E., Weron, A., Sikora, G., Burnecki, K., & Garini, Y. (2015). Guidelines for the fitting of anomalous diffusion mean square displacement graphs from single particle tracking experiments. [PLOS ONE, 10(2), e0117722.](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0117722)
 
@@ -42,19 +58,7 @@ selected from the **Method** drop-down:
 <details markdown="1">
 <summary><b>TMSD</b> — log–log fit of the tMSD curve (click to expand)</summary>
 
-The anomalous exponent is obtained from a **log–log fit** of the time-averaged MSD (tMSD) versus the time lag Δ: α is the slope of `log(tMSD)` vs `log(Δ)`. The **Time lags** field controls which lags enter that fit. It accepts three formats:
-
-1. **`[min, max]` — a fixed integer range.** When the second value is an integer ≥ 1 and larger than the first, the fit uses every lag from `min` to `max`, the **same for all trajectories**. Example: `[1, 20]` uses lags 1, 2, …, 20.
-
-2. **`[min, fraction]` — a per-trajectory (adaptive) range.** When the second value is between 0 and 1, it is read as a *fraction of each trajectory's
-   length*: the fit uses lags from `min` up to `floor(fraction × length)` (with a
-   small lower bound of 4), computed **independently for every trajectory**, so
-   short trajectories automatically get a shorter maximum lag. Example (and
-   default): `[1, 0.1]` fits from lag 1 up to 10 % of each trajectory's length.
-
-3. **`[t₁, t₂, t₃, …]` — an explicit list.** Any comma-separated list of positive
-   integers is used verbatim as the set of lags for every trajectory. Example:
-   `[1, 2, 4, 8]`.
+The anomalous exponent is obtained from a **log–log fit** of the time-averaged MSD (tMSD) versus the time lag Δ: α is the slope of `log(tMSD)` vs `log(Δ)`. The **Time lags** field controls which lags enter that fit, and follow the same format as for the D above.
 
 **How to choose.** The key trade-off is statistics versus bias. At a lag Δ, the
 tMSD of a trajectory of length `L` is averaged over only `L − Δ` time origins, so
