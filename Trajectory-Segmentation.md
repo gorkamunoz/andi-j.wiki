@@ -14,7 +14,7 @@ A **4 × 4 grid** of prediction plots, one per trajectory. Each plot shows the p
 
 For α and D, two layers are overlaid:
 - The **raw per-frame prediction**, whose opacity is controlled by the **Raw α/D** slider.
-- The **segment step-line**, i.e. the mean of that variable over each detected segment, toggled independently with **α_seg** / **D_seg**.
+- The **segment step-line**, i.e. the value of that variable for each detected segment, toggled independently with **α_seg** / **D_seg**.
 
 The **CP** toggle shows/hides the dashed vertical lines marking the detected change points; the **State** toggle shows/hides the diffusive-state strip.
 

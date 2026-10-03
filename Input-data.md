@@ -25,7 +25,7 @@ This part of the manager is the same for both Trajectory Analysis and Trajectory
 
 - **Load as Separate / Merge** — whether the chosen files are merged into a single experiment for analysis or loaded as separate ones. Only applies if more than one file is selected.
 - **Choose Files…** — choose the CSV files (multi-select allowed).
-- **Tag** — the name by which the experiment will be tagged in the analysis. If left blank, the tag is set to the file name. If multiple files are Merged without give tag, they are directly asigned the name `Exp _`.
+- **Tag** — the name by which the experiment will be tagged in the analysis. If left blank, the tag is set to the file name. If several files are merged without a tag, the experiment is named `Exp N`.
 - **Cut length** — per-file trajectory-length filter: trajectories shorter than
   *N* are dropped, longer ones are truncated to the first *N* points.
 - **Load Data** — Loads the files into the system.
