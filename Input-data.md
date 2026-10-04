@@ -28,6 +28,9 @@ This part of the manager is the same for both Trajectory Analysis and Trajectory
 - **Tag** — the name by which the experiment will be tagged in the analysis. If left blank, the tag is set to the file name. If several files are merged without a tag, the experiment is named `Exp N`.
 - **Cut length** — per-file trajectory-length filter: trajectories shorter than
   *N* are dropped, longer ones are truncated to the first *N* points.
+- **Spatial unit** — the unit of the x, y positions, shown
+  in the Trajectory Analysis plot labels (e.g. MSD in unit², D in unit²/time). Default `μm`; any text is
+  accepted. It applies when you click **Perform Analysis**.
 - **Load Data** — Loads the files into the system.
 - The table shows, per file: colour, tag, file name, number of trajectories,
   min/max trajectory length, and cut length.
