@@ -11,6 +11,7 @@ Anomalous-diffusion analysis of SPT data in Fiji.
 
 - [Data Manager](Input-data#data-manager)
 - [Loading trajectories](Input-data#loading-trajectories)
+- [Units](Input-data#units)
 - [Selecting the segmentation model](Input-data#selecting-the-segmentation-model)
 
 **[Trajectory Analysis](Trajectory-Analysis)**
