@@ -133,12 +133,26 @@ The plugin uses whichever ONNX Runtime jar is in `Fiji.app/jars/`, so no rebuild
 
 ## Citing AnDi-J
 
-If you found this package useful and used it in your projects, you can
-use the following to directly cite the package:
+If you use AnDi-J in your work, please cite:
 
+**Plugin**
+
+> G. Muñoz-Gil. *AnDi-J*. Zenodo (2026). [https://doi.org/10.5281/zenodo.23147104](https://doi.org/10.5281/zenodo.23147104)
+
+```bibtex
+@software{andij,
+  author    = {Muñoz-Gil, Gorka},
+  title     = {{AnDi-J}},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.23147104},
+  url       = {https://doi.org/10.5281/zenodo.23147104}
+}
 ```
-soon
-```
+
+**Paper**
+
+> *coming soon*
 
 ---
 
