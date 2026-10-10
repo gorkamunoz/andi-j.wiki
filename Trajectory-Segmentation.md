@@ -32,6 +32,8 @@ Tools:
 
 This tab shows a **2-D density heatmap** of (α, log₁₀D). The dropdown at the start of the toolbar chooses whether each **frame** or each **segment** counts once; the colour scale, the side plots and the legend count the same. Each selected experiment is overlaid as its own semi-transparent colour.
 
+**Show immobile** (off by default): immobile segments, and in frame mode the frames of immobile segments, are left out of the plot, so that immobile data at α ≈ 0 do not hide the distribution of the moving ones. The legend gives how many are hidden and their share; tick the box to include them.
+
 The side plots show the **marginal histograms + KDEs** along the top (α) and right (log₁₀D) edges. Drag the plot's top or right border to resize either marginal strip.
 
 Tools:
@@ -51,6 +53,7 @@ Plots:
 
 Tools:
 - **Length bins**, **α bins** and **D bins** are set independently; all three plots share the segment-length *x* axis.
+- **Show immobile** (off by default): the **Segment length vs α** plot leaves out immobile segments and gives how many are hidden and their share; tick the box to include them. The length histogram and the *D* plot always include them.
 - Rubber-band **Zoom**, **Pan**, **Reset view** on every plot.
 
 ![Segment statistics tab](images/seg_stats_tab.png)
