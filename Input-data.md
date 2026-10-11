@@ -50,7 +50,7 @@ An empty cell means unknown; double-click it to fill in or correct the value. Wh
 
 All experiments must be either calibrated or not (separately for space and time), and files merged into one experiment must share their values: otherwise **Perform Analysis** shows a warning and does not run, since values in μm and in pixels, or in seconds and in frames, cannot be compared. α, turning angles, diffusion models and diffusive states do not depend on the units.
 
-> **Example:** below we have loaded test experiments. The first three experiments were loaded as separate ones. Then, the same three experiments were loaded as a merged experiment, with **Min. length** and **Max. length** of 10. The latter will appear as a single experiment in the analysis.
+> **Example:** below, four test files loaded into three experiments. `exp 1` keeps the trajectories of at least 10 frames and cuts them to 200 (557 of its 3005 trajectories are kept); the two files tagged `exp 2` are merged into one experiment; `exp 3` cuts its trajectories to 20 frames.
 
 ![Data Manager window](images/data_manager.png)
 
