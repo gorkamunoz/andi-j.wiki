@@ -58,7 +58,7 @@ The easiest way to install AnDi-J, and to keep it up to date, is to [follow](htt
 1. Start **Fiji** (or [download and install it](https://imagej.net/software/fiji/downloads) first).
 2. Select **Help › Update...** from the menu bar.
 3. Click on the **Manage update sites** button.
-4. Scroll down the list and tick the checkbox for the **AnDi-J** update site, then click **Close**. If **AnDi-J** is not in the list, click **Add unlisted site** and enter the name `AnDi-J` and the URL `https://sites.imagej.net/AnDi-J/`.
+4. Scroll down the list and tick the checkbox for the **AnDi-J** update site, then click **Close**.
 5. Click **Apply changes** to install the plugin.
 6. Restart Fiji.
 
