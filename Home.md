@@ -23,6 +23,7 @@
   - [Diffusion Model](Trajectory-Analysis#diffusion-model)
   - [Turning Angles](Trajectory-Analysis#turning-angles)
   - [PSD](Trajectory-Analysis#psd)
+  - [Summary](Trajectory-Analysis#summary)
 - [Trajectory Segmentation](Trajectory-Segmentation)
   - [Visualization](Trajectory-Segmentation#visualization)
   - [D vs α (density)](Trajectory-Segmentation#d-vs-α-density)
@@ -40,7 +41,7 @@ AnDi-J is organised around two menu commands under **`Plugins ▸ AnDi-J`**:
 
 | Command | Purpose |
 |---|---|
-| [**Trajectory Analysis**](Trajectory-Analysis) | Per-trajectory observables: mean squared displacement (MSD) analysis, diffusion coefficient *D*, anomalous exponent *α*, the *D*–*α* plane, diffusion-model classification, turning angles and PSD. |
+| [**Trajectory Analysis**](Trajectory-Analysis) | Per-trajectory observables: mean squared displacement (MSD) analysis, diffusion coefficient *D*, anomalous exponent *α*, the *D*–*α* plane, diffusion-model classification, turning angles, PSD and a summary table per experiment. |
 | [**Trajectory Segmentation**](Trajectory-Segmentation) | Per-frame predictions of *α* and *D* along each trajectory, change-point detection that splits it into homogeneous segments, and the diffusive state (immobile, confined, free diffusion, or directed) of each segment. |
 
 Both commands share the same **Data Manager** for loading and grouping data, and

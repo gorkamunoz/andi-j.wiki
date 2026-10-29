@@ -23,6 +23,7 @@ Anomalous-diffusion analysis of SPT data in Fiji.
 - [Diffusion Model](Trajectory-Analysis#diffusion-model)
 - [Turning Angles](Trajectory-Analysis#turning-angles)
 - [PSD](Trajectory-Analysis#psd)
+- [Summary](Trajectory-Analysis#summary)
 
 **[Trajectory Segmentation](Trajectory-Segmentation)**
 
